@@ -83,6 +83,8 @@ h3 { font-size: 19px; }
 .btn.block { width: 100%; }
 .btn.sm { padding: 8px 12px; font-size: 14px; border-radius: 10px; }
 .back { color: var(--muted); text-decoration: none; font-weight: 600; }
+.ss { display: flex; flex-direction: column; gap: 8px; border-left: 3px solid var(--ball); padding-left: 9px; }
+.ss-h { font-size: 13px; color: var(--ball); font-weight: 700; }
 .block-title { font-family: var(--display); font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin: 10px 0 -2px; }
 .ex { background: var(--court-2); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
 .ex.complete { border-color: rgba(79,211,154,.55); }
@@ -411,12 +413,12 @@ const PROGRAM = {
         how: "Corde à la poulie haute. Tire vers le visage en écartant les mains, coudes hauts.",
         cues: ["Léger, contraction en fin de mouvement."],
         video: yt("face pull technique") },
-      { id: "curl", name: "Curl marteau haltères", sets: same(3), reps: same("10-12"), rest: 60, kind: "load", inc: 1,
+      { id: "curl", name: "Curl marteau haltères", sets: same(3), reps: same("10-12"), rest: 60, ss: "bras", ssRest: 75, kind: "load", inc: 1,
         why: "Biceps, avant-bras, protège le coude",
         how: "Debout, un haltère dans chaque main, paumes face à face (prise marteau). Monte en pliant les coudes sans les décoller du corps, redescends lentement en 2 s.",
         cues: ["Coudes fixes, pas d'élan avec le dos.", "1 à 2 répétitions en réserve : jamais à l'échec la veille d'un match.", "Charge = poids d'un haltère."],
         video: yt("hammer curl technique") },
-      { id: "triceps", name: "Extension triceps à la poulie (corde)", sets: same(3), reps: same("10-12"), rest: 60, kind: "load", inc: 2.5,
+      { id: "triceps", name: "Extension triceps à la poulie (corde)", sets: same(3), reps: same("10-12"), rest: 60, ss: "bras", ssRest: 75, kind: "load", inc: 2.5,
         why: "Triceps : smash et bandeja",
         how: "Corde à la poulie haute. Coudes collés au corps, pousse vers le bas jusqu'à bras tendus en écartant la corde en bas, remonte lentement.",
         cues: ["Seuls les avant-bras bougent.", "Serre 1 s bras tendus."],
@@ -656,7 +658,7 @@ const RANK = ["pieds", "splitstep", "boxjump", "bonds", "pompesexp", "rotpoulie"
 // 1 = indispensable, 2 = important, 3 = secondaire
 const PRIO = { boxjump: 1, squat: 1, bulgare: 2, rdl: 2, fentelat: 2, mollets: 3, pallof: 3, rotpoulie: 1, incline: 1, tractions: 1, militaire: 2, rowing: 2, laterales: 3, facepull: 3, curl: 3, triceps: 3, prevention: 2, pieds: 3, splitstep: 1, bonds: 2, pompesexp: 3, swing: 2, hipthrust: 2, couche: 2, copenhagen: 1, farmer: 3, cardio: 3 };
 const HEAVY = ["squat", "bulgare", "rdl", "fentelat"], JUMPS = ["pieds", "splitstep", "boxjump", "bonds"];
-const PUSHB = ["incline", "militaire", "triceps"], PULLB = ["tractions", "rowing", "facepull", "curl"];
+const PUSHB = ["incline", "militaire"], PULLB = ["tractions", "rowing", "facepull"]; // curl + triceps restent ensemble (superset)
 const SUBST = { cardio: "Cardio en intervalles : ton padel le remplace cette semaine.", pieds: "Pieds rapides : fais-les en séance M à la maison." };
 const EXPLO = ["pieds", "splitstep", "boxjump", "bonds", "pompesexp", "rotpoulie"], CORE = ["copenhagen", "pallof", "prevention", "mollets"];
 const BASE_OF = Object.fromEntries(Object.entries(VARIANTS).map(([b, v]) => [v.id, b]));
@@ -668,7 +670,7 @@ function exMin(ex, sets, bloc) {
   if (ex.kind === "interval") { const m = String(ex.reps[bloc]).match(/(\d+)\s*s\s*\/\s*(\d+)/); return (sets * (m ? +m[1] + +m[2] : 35) + 60) / 60; }
   return sets * (WORK[ex.id] ?? (/\/ (côté|jambe|bras|main)/.test(ex.unit || "") ? 75 : 40)) / 60 + sets * (ex.rest || 0) / 60;
 }
-const sessMin = (pairs, bloc) => WARM_MIN + pairs.reduce((s, [ex, n]) => s + exMin(ex, n, bloc), 0);
+const sessMin = (pairs, bloc) => { const list = pairs.map(p => p[0]).sort((x, y) => RANK.indexOf(x.id) - RANK.indexOf(y.id)); return WARM_MIN + pairs.reduce((s, [ex, n]) => s + exMin({ ...ex, rest: restOf(list, ex) }, n, bloc), 0); };
 const weekGymLogs = () => weekLogs(isoDate(mondayOf(new Date()))).filter(l => l.cycleStart === S.settings.startDate);
 function weekDoneEx(logs, wi) {
   const done = new Set();
@@ -717,14 +719,15 @@ function buildWeek(mode, wi) {
       // haut du corps réparti : la poussée avec les jambes, le tirage avec les appuis, le reste là où il y a de la place
       const others = buckets.filter(b => b !== bB), legs = others.find(b => b.from.includes("A")) || others[0], other = others.find(b => b !== legs);
       bB.ids.forEach(id => { if (PUSHB.includes(id)) legs.ids.push(id); else if (PULLB.includes(id)) other.ids.push(id); });
-      bB.ids.filter(id => !PUSHB.includes(id) && !PULLB.includes(id)).forEach(id => (t(legs) <= t(other) ? legs : other).ids.push(id));
+      const arms = bB.ids.filter(id => exOf(id).ss); if (arms.length) (t(legs) <= t(other) ? legs : other).ids.push(...arms);
+      bB.ids.filter(id => !PUSHB.includes(id) && !PULLB.includes(id) && !exOf(id).ss).forEach(id => (t(legs) <= t(other) ? legs : other).ids.push(id));
       legs.from.push("B"); other.from.push("B"); buckets = [legs, other];
     } else {
       const s = buckets.slice().sort((a, b) => t(a) - t(b)); s[1].ids.push(...s[0].ids); s[1].from.push(...s[0].from); buckets = buckets.filter(b => b !== s[0]);
     }
   }
   // équilibrage : le haut du corps et le gainage peuvent changer de séance pour éviter une séance courte et une très longue
-  const MOVABLE = id => !HEAVY.includes(id) && !JUMPS.includes(id) && !["pompesexp", "swing", "hipthrust", "cardio"].includes(id);
+  const MOVABLE = id => !exOf(id).ss && !HEAVY.includes(id) && !JUMPS.includes(id) && !["pompesexp", "swing", "hipthrust", "cardio"].includes(id);
   for (let guard = 0; buckets.length > 1 && guard < 20; guard++) {
     const s = buckets.slice().sort((a, b) => t(a) - t(b)), lo = s[0], hi = s[s.length - 1], gap = t(hi) - t(lo);
     if (gap <= 15) break;
@@ -941,6 +944,16 @@ function homeThisWeek() {
 }
 function baseItems(key) { return PROGRAM[key].groups.flatMap(g => g.items); }
 function sessItems(key) { return baseItems(key).map(vx); }
+// Superset : deux exercices du même groupe « ss » qui se suivent dans la séance. On enchaîne le 1er et le 2e sans repos,
+// puis repos (ssRest) avant de revenir au 1er. Si un seul des deux est dans la séance, il garde son repos normal.
+function ssOf(list, ex) {
+  if (!ex.ss) return null;
+  const i = list.findIndex(e => e.id === ex.id); if (i < 0) return null;
+  if (list[i + 1]?.ss === ex.ss) return { first: true, partner: list[i + 1] };
+  if (list[i - 1]?.ss === ex.ss) return { first: false, partner: list[i - 1] };
+  return null;
+}
+const restOf = (list, ex) => { const s = ssOf(list, ex); return s ? (s.first ? 0 : ex.ssRest || ex.rest) : ex.rest; };
 // Tous les exercices possibles (base + variantes), pour l'historique
 function allItems(key) { const b = /^S\d$/.test(key) ? ["A", "B", "C"].flatMap(baseItems) : PROGRAM[key] ? baseItems(key) : []; return [...b, ...b.filter(e => VARIANTS[e.id]).map(e => ({ ...e, ...VARIANTS[e.id] }))]; }
 
@@ -1254,7 +1267,13 @@ function renderSession(key) {
   const WU = p.warmup || WARMUP;
   const warmDone = WU.filter((_, i) => warm[i]).length;
   let n = 0;
-  const groups = p.groups.map(g => `${g.name ? `<div class="block-title">${g.name}</div>` : ""}${g.items.map(ex => exCard(vx(ex), ++n, wi, cur)).join("")}`).join("");
+  const all = sessItems(key);
+  const card = ex => { const s = ssOf(all, ex); return exCard(ex, ++n, wi, cur, restOf(all, ex), s ? (s.first ? "puis " + s.partner.name.split(" ")[0].toLowerCase() + " direct" : "puis repos " + restLabel(ex.ssRest || ex.rest)) : ""); };
+  const groups = p.groups.map(g => { const its = g.items.map(vx); let h = "";
+    for (let i = 0; i < its.length; i++) { const s = ssOf(all, its[i]);
+      if (s?.first && its[i + 1]?.id === s.partner.id) { h += `<div class="ss"><div class="ss-h">Superset · enchaîne les deux sans repos, puis ${restLabel(s.partner.ssRest || s.partner.rest)} de repos</div>${card(its[i])}${card(its[i + 1])}</div>`; i++; }
+      else h += card(its[i]); }
+    return `${g.name ? `<div class="block-title">${g.name}</div>` : ""}${h}`; }).join("");
   app.innerHTML = `
   <div class="stack">
     <a class="back" href="#accueil">‹ Semaine</a>
@@ -1284,7 +1303,7 @@ function formHtml(cur) {
     <div class="forms">${FORMS.map(([n, e, l]) => `<button type="button" class="fbtn ${f === n ? "on" : ""}" data-form="${n}" aria-pressed="${f === n}"><span>${e}</span><small>${l}</small></button>`).join("")}</div></div>`;
 }
 
-function exCard(ex, n, wi, cur) {
+function exCard(ex, n, wi, cur, rest = ex.rest, ssTxt = "") {
   const pr = presc(ex, wi);
   const entries = cur?.entries?.[ex.id] || [];
   const last = lastFor(ex.id);
@@ -1328,7 +1347,7 @@ function exCard(ex, n, wi, cur) {
   const blocNote = ex.bloc ? `<p><b>Cette semaine :</b> ${esc(ex.bloc[wi.bloc])}</p>` : "";
   return `<article class="ex ${complete ? "complete" : ""}" id="ex-${ex.id}">
     <div class="ex-head"><span class="ex-num">${n}</span><div><h3>${esc(ex.name)}</h3>${ex.why ? `<div class="small muted">${esc(ex.why)}</div>` : ""}</div>
-      <div class="presc">${pr.sets} × ${esc(pr.reps)}<small>${ex.unit ? esc(ex.unit) + " · " : ""}${ex.rest ? "repos " + restLabel(ex.rest) : ""}</small></div></div>
+      <div class="presc">${pr.sets} × ${esc(pr.reps)}<small>${ex.unit ? esc(ex.unit) + " · " : ""}${ssTxt || (rest ? "repos " + restLabel(rest) : "")}</small></div></div>
     ${lastTxt || hint || ex.bloc ? `<div class="ex-meta">${lastTxt ? `<div class="last">${lastTxt}</div>` : ""}${hint ? `<div class="hint">${hint}</div>` : ""}${ex.bloc && !lastTxt ? `<div class="last">${esc(ex.bloc[wi.bloc])}</div>` : ""}</div>` : ""}
     <details class="how"><summary>Comment faire</summary><div class="how-body"><p style="margin:0">${esc(ex.how)}</p>${ex.setup ? `<p style="margin:0"><b>Mise en place :</b> ${esc(ex.setup)}</p>` : ""}${(() => { const st = [...(ex.variants || []).slice(0, pr.sets).map((v, i) => `${i + 1}${i ? "e" : "re"} série : ${v}`), ...(ex.steps || [])]; return st.length ? `<ol style="margin:0;padding-left:20px;display:grid;gap:6px">${st.map(c => `<li>${esc(c)}</li>`).join("")}</ol>` : ""; })()}${ex.feel ? `<p style="margin:0"><b>Tu dois sentir :</b> ${esc(ex.feel)}</p>` : ""}${ex.cues?.length ? `${ex.steps || ex.variants ? "<b>Points clés :</b>" : ""}<ul>${ex.cues.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}${blocNote}${ex.video ? `<a href="${ex.video}" target="_blank" rel="noopener">Voir une vidéo de démo ›</a>` : ""}</div></details>
     <div class="sets">${setsHtml}</div>
@@ -1388,10 +1407,22 @@ function markComplete(ex, wi) {
 }
 function afterTick(key, ex, wi, done) {
   const complete = markComplete(ex, wi);
-  if (!done || !ex.rest) return;
+  if (!done) return;
   const items = sessItems(key); const idx = items.findIndex(e => e.id === ex.id);
+  const ss = ssOf(items, ex);
+  if (ss?.first) { // superset : pas de repos, direct au 2e exercice
+    const pDone = (S.current.entries[ss.partner.id] || []).filter(s => s?.done).length;
+    if (pDone < presc(ss.partner, wi).sets) { stopTimer(); toast("Enchaîne : " + ss.partner.name); $("#ex-" + ss.partner.id)?.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    return;
+  }
+  const rest = restOf(items, ex); if (!rest) return;
+  if (ss) { // fin d'un tour de superset
+    const fDone = (S.current.entries[ss.partner.id] || []).filter(s => s?.done).length, both = complete && fDone >= presc(ss.partner, wi).sets;
+    const nextEx = both ? items[idx + 1] : null;
+    startTimer(rest, both ? (nextEx ? "Ensuite : " + nextEx.name : "Dernier exercice terminé") : "Repos · puis " + ss.partner.name); return;
+  }
   const nextEx = complete ? items[idx + 1] : null;
-  startTimer(ex.rest, complete ? (nextEx ? "Ensuite : " + nextEx.name : "Dernier exercice terminé") : "Repos · " + ex.name);
+  startTimer(rest, complete ? (nextEx ? "Ensuite : " + nextEx.name : "Dernier exercice terminé") : "Repos · " + ex.name);
 }
 
 let audio = null;
