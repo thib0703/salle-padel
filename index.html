@@ -633,14 +633,12 @@ PROGRAM.EAC = combo("Express A+C", "Jambes + appuis", "⚡", "55-60 min", ["boxj
 PROGRAM.EAB = combo("Express A+B", "Jambes + haut du corps", "⚡", "65 min", ["squat", "bulgare", "tractions", "incline", "rotpoulie", "militaire", "curl:2", "triceps:2", "pallof"],
   { warning: "Tu as fait la C et il ne te reste qu'une séance : celle-ci reprend l'essentiel de la A et de la B. Jamais la veille d'un match." });
 const GYM = ["A", "B", "C", "X1", "X2", "E", "EBC", "EAC", "EAB"];
-const isGym = k => GYM.includes(k);
+const isGym = k => GYM.includes(k) || /^S\d$/.test(k);
 const MODES = { 3: ["A", "B", "C"], 2: ["X1", "X2"], 1: ["E"] };
 const MODE_TXT = { 1: "1 séance", 2: "2 séances", 3: "3 séances" };
-// Part de A, B et C couverte par chaque séance (sert à choisir la suite quand on change d'avis en cours de semaine)
-const COVER = { A: { A: 1 }, B: { B: 1 }, C: { C: 1 }, X1: { A: .7, B: .4 }, X2: { A: .2, B: .5, C: .4 }, E: { A: .5, B: .5 }, EBC: { B: .5, C: .5 }, EAC: { A: .5, C: .5 }, EAB: { A: .5, B: .5 } };
 const FITK = { X1: "A", E: "A", EAC: "A", EAB: "A", X2: "C", EBC: "C" }; // règles padel : comme A (jambes lourdes) ou comme C (sauts, sprints)
-const letterOf = k => PROGRAM[k]?.letter || k;
-const titleOf = k => PROGRAM[k]?.title || "Séance " + k;
+const letterOf = k => PROGRAM[k]?.letter || (/^S\d$/.test(k) ? k.slice(1) : k);
+const titleOf = k => PROGRAM[k]?.title || "Séance " + (/^S\d$/.test(k) ? k.slice(1) : k);
 const low = t => t.replace(/^Séance/, "séance");
 function weekMode(mon = isoDate(mondayOf(new Date()))) {
   const m = S.settings?.weekMode || {};
@@ -649,25 +647,142 @@ function weekMode(mon = isoDate(mondayOf(new Date()))) {
   return prev ? m[prev] : 3;
 }
 function weekLogs(mon) { const sun = plusDays(mon, 6); return S.logs.filter(l => isGym(l.session)).filter(l => { const d = isoDate(new Date(l.date)); return d >= mon && d <= sun; }).sort((a, b) => a.date.localeCompare(b.date)); }
-function orderFor(mode, done) {
-  const base = MODES[mode];
-  if (done.every(k => base.includes(k))) return base;
-  const n = Math.max(0, mode - done.length);
-  const cov = { A: 0, B: 0, C: 0 };
-  done.forEach(k => Object.entries(COVER[k] || {}).forEach(([p, v]) => { cov[p] += v; }));
-  const gain = (ks) => { const c = { ...cov }; let g = 0; ks.forEach(k => Object.entries(COVER[k]).forEach(([p, v]) => { const add = Math.max(0, Math.min(v, 1 - c[p])); g += add; c[p] += add; })); return g; };
-  const pool = ["EBC", "EAC", "EAB", "A", "B", "C", "X1", "X2", "E"].filter(k => !done.includes(k));
-  let best = [], bs = -1;
-  if (n === 1) pool.forEach(k => { const g = gain([k]); if (g > bs + 1e-9) { bs = g; best = [k]; } });
-  else if (n >= 2) pool.forEach((a, i) => pool.slice(i + 1).forEach(b => { const g = gain([a, b]) - (a.length > 1 || b.length > 1 ? .25 : 0); if (g > bs + 1e-9) { bs = g; best = [a, b]; } }));
-  const rank = k => ["A", "B", "C", "X1", "X2", "E", "EBC", "EAC", "EAB"].indexOf(k);
-  return [...done, ...best.sort((a, b) => rank(a) - rank(b))];
+/* ---- Semaine adaptative, exercice par exercice ----
+   La semaine complète = tous les exercices de A, B et C. L'appli regarde ce qui est déjà validé cette semaine
+   (exercice par exercice, quelle que soit la séance), puis répartit TOUT ce qui reste dans les séances restantes.
+   Si ça dépasse la durée d'une séance normale, elle retire d'abord des séries aux exercices secondaires ;
+   elle ne retire un exercice qu'en dernier recours, en le disant. */
+const RANK = ["pieds", "splitstep", "boxjump", "bonds", "pompesexp", "rotpoulie", "squat", "swing", "hipthrust", "bulgare", "rdl", "fentelat", "incline", "couche", "tractions", "militaire", "rowing", "laterales", "facepull", "curl", "triceps", "copenhagen", "farmer", "mollets", "pallof", "prevention", "cardio"];
+// 1 = indispensable, 2 = important, 3 = secondaire
+const PRIO = { boxjump: 1, squat: 1, bulgare: 2, rdl: 2, fentelat: 2, mollets: 3, pallof: 3, rotpoulie: 1, incline: 1, tractions: 1, militaire: 2, rowing: 2, laterales: 3, facepull: 3, curl: 3, triceps: 3, prevention: 2, pieds: 3, splitstep: 1, bonds: 2, pompesexp: 3, swing: 2, hipthrust: 2, couche: 2, copenhagen: 1, farmer: 3, cardio: 3 };
+const HEAVY = ["squat", "bulgare", "rdl", "fentelat"], JUMPS = ["pieds", "splitstep", "boxjump", "bonds"];
+const PUSHB = ["incline", "militaire", "triceps"], PULLB = ["tractions", "rowing", "facepull", "curl"];
+const SUBST = { cardio: "Cardio en intervalles : ton padel le remplace cette semaine.", pieds: "Pieds rapides : fais-les en séance M à la maison." };
+const EXPLO = ["pieds", "splitstep", "boxjump", "bonds", "pompesexp", "rotpoulie"], CORE = ["copenhagen", "pallof", "prevention", "mollets"];
+const BASE_OF = Object.fromEntries(Object.entries(VARIANTS).map(([b, v]) => [v.id, b]));
+const HOME_OF = {}; ["A", "B", "C"].forEach(k => baseItems(k).forEach(e => { HOME_OF[e.id] = k; }));
+const WARM_MIN = 10;
+const WORK = { splitstep: 10, pieds: 20, boxjump: 20, pompesexp: 20, copenhagen: 50, farmer: 60, mollets: 60, prevention: 60 }; // secondes d'effort par série
+const isDyn = k => /^S\d$/.test(k);
+function exMin(ex, sets, bloc) {
+  if (ex.kind === "interval") { const m = String(ex.reps[bloc]).match(/(\d+)\s*s\s*\/\s*(\d+)/); return (sets * (m ? +m[1] + +m[2] : 35) + 60) / 60; }
+  return sets * (WORK[ex.id] ?? (/\/ (côté|jambe|bras|main)/.test(ex.unit || "") ? 75 : 40)) / 60 + sets * (ex.rest || 0) / 60;
 }
-function weekOrder(wi) {
-  const mon = isoDate(mondayOf(new Date()));
-  const done = [...new Set(weekLogs(mon).filter(l => l.cycleStart === S.settings.startDate).map(l => l.session))];
-  return orderFor(weekMode(mon), done);
+const sessMin = (pairs, bloc) => WARM_MIN + pairs.reduce((s, [ex, n]) => s + exMin(ex, n, bloc), 0);
+const weekGymLogs = () => weekLogs(isoDate(mondayOf(new Date()))).filter(l => l.cycleStart === S.settings.startDate);
+function weekDoneEx(logs, wi) {
+  const done = new Set();
+  for (const l of logs) for (const [id, arr] of Object.entries(l.entries || {})) {
+    const b = BASE_OF[id] || id; if (!HOME_OF[b]) continue;
+    const ex = exOf(b), n = (arr || []).filter(s => s?.done).length;
+    if (n >= (ex.kind === "interval" ? 1 : Math.min(2, ex.sets[wi.bloc]))) done.add(b);
+  }
+  return done;
 }
+function trimBucket(b, budget, bloc) {
+  const items = [...new Set(b.ids)].sort((x, y) => RANK.indexOf(x) - RANK.indexOf(y)).map(id => { const ex = exOf(id); return { id, ex, sets: ex.sets[bloc], orig: ex.sets[bloc] }; });
+  const live = () => items.filter(i => !i.drop);
+  const total = () => sessMin(live().map(i => [i.ex, i.sets]), bloc);
+  const pr = i => PRIO[i.id] || 2;
+  const reduce = p => { const c = live().filter(i => pr(i) === p && (i.ex.kind === "interval" ? i.sets > Math.ceil(i.orig / 2) : i.sets > (p === 1 ? Math.max(2, i.orig - 1) : 2))).sort((a, b) => b.sets - a.sets)[0];
+    if (c) c.sets = c.ex.kind === "interval" ? Math.ceil(c.orig / 2) : c.sets - 1; return !!c; };
+  const drop = f => { const c = live().filter(f).sort((a, b) => exMin(b.ex, b.sets, bloc) - exMin(a.ex, a.sets, bloc))[0]; if (c) c.drop = true; return !!c; };
+  // ordre : séries en moins sur les secondaires, puis les importants, puis on retire ce qui a un remplaçant,
+  // puis une série de moins sur les indispensables, et seulement ensuite on retire des exercices
+  const steps = [() => reduce(3), () => reduce(2), () => drop(i => SUBST[i.id]), () => reduce(1), () => drop(i => pr(i) === 3), () => drop(i => pr(i) === 2)];
+  while (total() > budget + 0.5 && steps.some(s => s()));
+  const kept = live(), ids = kept.map(i => i.id), from = [...new Set(b.from)];
+  const pure = from.length === 1 && baseItems(from[0]).every(e => ids.includes(e.id) && !kept.find(i => i.id === e.id && i.sets < i.orig)) ? from[0] : null;
+  return { type: ids.some(id => HEAVY.includes(id)) ? "A" : ids.some(id => JUMPS.includes(id)) ? "C" : "B", pure,
+    items: kept.map(i => [i.id, i.sets < i.orig ? i.sets : null]), drop: items.filter(i => i.drop).map(i => i.id), min: Math.round(total() / 5) * 5 };
+}
+function buildWeek(mode, wi) {
+  const logs = weekGymLogs();
+  const doneKeys = [...new Set(logs.map(l => l.session))];
+  const n = mode - logs.length;
+  const doneEx = weekDoneEx(logs, wi);
+  const left = RANK.filter(id => HOME_OF[id] && !doneEx.has(id));
+  if (n <= 0 || !left.length) return { doneKeys, sessions: [], left };
+  const t = b => sessMin(b.ids.map(id => [exOf(id), exOf(id).sets[wi.bloc]]), wi.bloc);
+  let buckets = ["A", "B", "C"].map(L => ({ ids: left.filter(id => HOME_OF[id] === L), from: [L] })).filter(b => b.ids.length);
+  // petits restes (moins de 25 min) : rattachés à la séance la plus courte
+  for (;;) {
+    const small = buckets.length > 1 && buckets.filter(b => t(b) < 25).sort((a, b) => t(a) - t(b))[0]; if (!small) break;
+    buckets = buckets.filter(b => b !== small); const tg = buckets.slice().sort((a, b) => t(a) - t(b))[0]; tg.ids.push(...small.ids); tg.from.push(...small.from);
+  }
+  // plus de blocs que de séances : on fusionne
+  while (buckets.length > n) {
+    const bB = buckets.find(b => b.from.length === 1 && b.from[0] === "B");
+    if (bB && buckets.length === 3 && n === 2) {
+      // haut du corps réparti : la poussée avec les jambes, le tirage avec les appuis, le reste là où il y a de la place
+      const others = buckets.filter(b => b !== bB), legs = others.find(b => b.from.includes("A")) || others[0], other = others.find(b => b !== legs);
+      bB.ids.forEach(id => { if (PUSHB.includes(id)) legs.ids.push(id); else if (PULLB.includes(id)) other.ids.push(id); });
+      bB.ids.filter(id => !PUSHB.includes(id) && !PULLB.includes(id)).forEach(id => (t(legs) <= t(other) ? legs : other).ids.push(id));
+      legs.from.push("B"); other.from.push("B"); buckets = [legs, other];
+    } else {
+      const s = buckets.slice().sort((a, b) => t(a) - t(b)); s[1].ids.push(...s[0].ids); s[1].from.push(...s[0].from); buckets = buckets.filter(b => b !== s[0]);
+    }
+  }
+  // équilibrage : le haut du corps et le gainage peuvent changer de séance pour éviter une séance courte et une très longue
+  const MOVABLE = id => !HEAVY.includes(id) && !JUMPS.includes(id) && !["pompesexp", "swing", "hipthrust", "cardio"].includes(id);
+  for (let guard = 0; buckets.length > 1 && guard < 20; guard++) {
+    const s = buckets.slice().sort((a, b) => t(a) - t(b)), lo = s[0], hi = s[s.length - 1], gap = t(hi) - t(lo);
+    if (gap <= 15) break;
+    const one = id => exMin(exOf(id), exOf(id).sets[wi.bloc], wi.bloc);
+    const mv = hi.ids.filter(MOVABLE).filter(id => one(id) < gap).sort((a, b) => Math.abs(gap / 2 - one(a)) - Math.abs(gap / 2 - one(b)))[0];
+    if (!mv) break;
+    hi.ids = hi.ids.filter(id => id !== mv); lo.ids.push(mv); lo.from.push(HOME_OF[mv]);
+  }
+  // budget : la plus longue séance normale (A, B ou C) ; une séance qui regroupe plusieurs parties peut durer 10 min de plus
+  const ref = Math.max(...["A", "B", "C"].map(L => sessMin(baseItems(L).map(e => [e, e.sets[wi.bloc]]), wi.bloc)));
+  const budget = b => ref + (new Set(b.from).size > 1 ? 10 : 0);
+  const order = b => Math.min(...b.ids.map(id => "ABC".indexOf(HOME_OF[id])));
+  return { doneKeys, left, sessions: buckets.sort((a, b) => order(a) - order(b)).map(b => trimBucket(b, budget(b), wi.bloc)) };
+}
+function subOf(ids) {
+  const has = a => a.some(id => ids.includes(id)), parts = [];
+  if (has(HEAVY)) parts.push("jambes");
+  if (has(JUMPS)) parts.push(has(["splitstep", "bonds", "pieds"]) ? "appuis" : "explosivité");
+  if (has(["incline", "couche", "militaire"])) parts.push("pecs/épaules");
+  if (has(["tractions", "rowing"])) parts.push("dos");
+  if (has(["curl", "triceps"])) parts.push("bras");
+  if (has(["rotpoulie"])) parts.push("rotation");
+  const s = parts.join(" + ") || "gainage + prévention"; return s[0].toUpperCase() + s.slice(1);
+}
+const WARN = { A: "Jambes lourdes : jamais la veille d'un match, garde 48 h.", B: "Peut se faire la veille d'un match.", C: "Pas de sauts ni de sprints la veille d'un match." };
+function progFromSpec(key, sp) {
+  const items = sp.items.map(([id, n]) => { const ex = exOf(id); return n ? { ...ex, sets: same(n) } : ex; });
+  const ids = items.map(e => e.id);
+  const gname = id => EXPLO.includes(id) ? "Explosivité et vitesse" : CORE.includes(id) ? "Gainage et prévention" : id === "cardio" ? "Cardio façon padel" : "Force";
+  const names = ["Explosivité et vitesse", "Force", "Gainage et prévention", "Cardio façon padel"].filter(g => items.some(e => gname(e.id) === g));
+  const groups = names.length > 1 ? names.map(g => ({ name: g, items: items.filter(e => gname(e.id) === g) })) : [{ items }];
+  const intro = [];
+  if (sp.mode === 2 && !sp.pure) intro.push("Semaine à 2 séances : tout le programme de la semaine (A, B et C) est réparti dans tes 2 séances, en tenant compte de ce que tu as déjà fait.");
+  if (sp.mode === 1 && !sp.pure) intro.push("Semaine à 1 séance : un peu de chaque partie du programme (A, B et C), avec en priorité les exercices clés.");
+  const cut = sp.items.filter(([, n]) => n).map(([id]) => exOf(id).name);
+  if (cut.length) intro.push(`Pour que tout rentre en ${sp.min} min environ, ces exercices ont une série de moins : ${cut.join(", ")}.`);
+  (sp.drop || []).filter(id => SUBST[id]).forEach(id => intro.push(SUBST[id]));
+  const out = (sp.drop || []).filter(id => !SUBST[id]).map(id => exOf(id).name);
+  if (out.length) intro.push(`Pas la place cette semaine : ${out.join(", ")}.`);
+  return { title: "Séance " + key.slice(1), letter: key.slice(1), sub: sp.pure ? PROGRAM[sp.pure].sub : subOf(ids), dur: sp.min ? `≈ ${sp.min} min` : "", spec: sp,
+    warning: WARN[sp.type], intro: intro.length ? intro : undefined, groups };
+}
+const WEEK = { doneKeys: [], keys: [] };
+function refreshWeek() {
+  const wi = weekInfo(); if (!wi) return;
+  Object.keys(PROGRAM).filter(isDyn).forEach(k => { delete PROGRAM[k]; delete FITK[k]; });
+  const reg = (k, sp) => { PROGRAM[k] = progFromSpec(k, sp); FITK[k] = sp.type; };
+  const mode = weekMode();
+  const W = buildWeek(mode, wi);
+  // séances déjà faites : leur contenu est gardé dans l'historique (sinon on le retrouve à partir des exercices notés)
+  for (const l of weekGymLogs()) if (isDyn(l.session)) reg(l.session, l.spec || { type: "B", pure: null, drop: [], mode: 3, min: l.durationMin || 0,
+    items: [...new Set(Object.keys(l.entries || {}).map(id => BASE_OF[id] || id))].filter(id => HOME_OF[id]).map(id => [id, null]) });
+  const keys = []; let i = 1;
+  for (const sp of W.sessions) { while (W.doneKeys.includes("S" + i)) i++; const k = "S" + i++; keys.push(k); reg(k, { ...sp, mode }); }
+  if (S.current && isDyn(S.current.session) && S.current.spec) reg(S.current.session, S.current.spec);
+  WEEK.doneKeys = W.doneKeys; WEEK.keys = keys;
+}
+function weekOrder() { return [...WEEK.doneKeys, ...WEEK.keys]; }
 async function setWeekMode(n) {
   const mon = isoDate(mondayOf(new Date()));
   S.settings = { ...S.settings, weekMode: { ...(S.settings.weekMode || {}), [mon]: n } };
@@ -827,7 +942,7 @@ function homeThisWeek() {
 function baseItems(key) { return PROGRAM[key].groups.flatMap(g => g.items); }
 function sessItems(key) { return baseItems(key).map(vx); }
 // Tous les exercices possibles (base + variantes), pour l'historique
-function allItems(key) { if (!PROGRAM[key]) return []; const b = baseItems(key); return [...b, ...b.filter(e => VARIANTS[e.id]).map(e => ({ ...e, ...VARIANTS[e.id] }))]; }
+function allItems(key) { const b = /^S\d$/.test(key) ? ["A", "B", "C"].flatMap(baseItems) : PROGRAM[key] ? baseItems(key) : []; return [...b, ...b.filter(e => VARIANTS[e.id]).map(e => ({ ...e, ...VARIANTS[e.id] }))]; }
 
 const app = $("#app");
 function setTab(t) { document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === t)); }
@@ -837,6 +952,7 @@ function route() {
   if (S.loadError) return renderError();
   if (!S.settings?.startDate && h !== "reglages") return renderOnboarding();
   window.scrollTo(0, 0);
+  refreshWeek();
   checkUnlocks();
   if (h.startsWith("seance-")) { setTab(""); return renderSession(h.slice(7).toUpperCase()); }
   if (h === "historique") { setTab(h); return renderHistory(); }
@@ -945,6 +1061,7 @@ function planWeek(wi) {
   const done = doneThisWeek(wi);
   const doneDay = {}; for (const l of S.logs) if (l.week === wi.week && l.cycleStart === S.settings.startDate && isGym(l.session)) doneDay[isoDate(new Date(l.date))] = l.session;
   const ORD = wi.order || weekOrder(wi);
+  const fit = (k, d) => sessionFit(wi.fitk?.[k] || k, d);
   let todo = ORD.filter(k => !done.has(k));
   const free = days.filter(d => d >= todayIso && !doneDay[d]);
   const fixed = {}; if (S.current && todo.includes(S.current.session)) { fixed[todayIso] = S.current.session; todo = todo.filter(k => k !== S.current.session); }
@@ -954,7 +1071,7 @@ function planWeek(wi) {
   function score(a) {
     let s = 0; const all = gymDays(a);
     for (const [d, k] of Object.entries(a)) {
-      const f = sessionFit(k, d); s += f.pen;
+      const f = fit(k, d); s += f.pen;
       if (all[plusDays(d, -1)]) s += 2; if (all[plusDays(d, 1)]) s += 2;
       s += (days.indexOf(d) - days.indexOf(todayIso)) * 0.05; // plutôt tôt que tard
     }
@@ -964,7 +1081,7 @@ function planWeek(wi) {
   function rec(i, a, used) {
     if (i === todo.length) { const n = Object.keys(a).length, sc = score(a); if (!best || n > best.n || (n === best.n && sc < best.sc)) best = { a: { ...a }, n, sc }; return; }
     rec(i + 1, a, used); // séance non placée (cas où rien ne colle)
-    for (const d of avail) if (!used.has(d) && sessionFit(todo[i], d).ok) { a[d] = todo[i]; used.add(d); rec(i + 1, a, used); delete a[d]; used.delete(d); }
+    for (const d of avail) if (!used.has(d) && fit(todo[i], d).ok) { a[d] = todo[i]; used.add(d); rec(i + 1, a, used); delete a[d]; used.delete(d); }
   }
   rec(0, {}, new Set());
   const plan = { ...fixed, ...(best ? best.a : {}) };
@@ -976,10 +1093,10 @@ function doneDayMap(m) { return Object.fromEntries(Object.entries(m)); }
 // Choisir librement sa séance du jour : la suite de la semaine s'adapte une fois qu'elle est faite
 function pickSession(wi, done) {
   const today = isoDate(new Date());
-  const groups = [["Séances complètes", ["A", "B", "C"]], ["Semaine à 2 séances", ["X1", "X2"]], ["Séances express (l'essentiel de deux séances)", ["EAB", "EAC", "EBC"]], ["Semaine chargée", ["E"]]];
+  const groups = [["Ta semaine (calculée pour tout couvrir)", WEEK.keys], ["Séances classiques", ["A", "B", "C"]]].filter(g => g[1].length);
   const row = k => { const p = PROGRAM[k], f = sessionFit(k, today), d = done.has(k);
     return `<a class="sess" href="#seance-${k.toLowerCase()}" data-close style="padding:10px 12px"><div class="letter" style="width:44px;height:44px;font-size:24px">${letterOf(k)}</div><div><h3 style="font-size:17px">${p.sub}</h3><div class="small muted">${p.title} · ${p.dur}${!f.ok ? ` · <span style="color:var(--warn,#f0a35e)">à éviter : ${esc(f.why)}</span>` : ""}</div></div>${d ? `<span class="chip good">Faite</span>` : `<span class="arrow">›</span>`}</a>`; };
-  $("#sheet").innerHTML = `<h2>Quelle séance aujourd'hui ?</h2><p class="small muted" style="margin:0">Fais celle que tu veux : une fois enregistrée, la suite de ta semaine s'adapte pour couvrir ce qui manque.</p>
+  $("#sheet").innerHTML = `<h2>Quelle séance aujourd'hui ?</h2><p class="small muted" style="margin:0">Fais celle que tu veux : une fois enregistrée, la suite de ta semaine est recalculée exercice par exercice pour couvrir ce qui manque.</p>
     ${groups.map(([t, ks]) => `<div class="block-title" style="margin-top:6px">${t}</div><div class="stack" style="gap:8px">${ks.map(row).join("")}</div>`).join("")}
     <button class="btn ghost block" id="m-no" type="button">Fermer</button>`;
   $("#modal").classList.add("on");
@@ -992,13 +1109,12 @@ function modeHtml(wi, P) {
   let tip = "";
   if (P.unplaced.length && mode > 1) {
     // Est-ce qu'en passant à une séance de moins, tout rentre ?
-    const done = [...new Set(weekLogs(isoDate(mondayOf(new Date()))).map(l => l.session))];
-    const ord = orderFor(mode - 1, done);
-    const P2 = planWeek({ ...wi, order: ord });
-    if (!P2.unplaced.length && ord.length > done.length) tip = `<div class="notice info small">Ton padel ne laisse pas la place pour ${MODE_TXT[mode]} cette semaine. <button class="btn sm" data-mode="${mode - 1}" type="button" style="margin-top:8px">Passer à ${MODE_TXT[mode - 1]}</button></div>`;
+    const W = buildWeek(mode - 1, wi), fitk = {}, tk = W.sessions.map((sp, i) => { fitk["T" + i] = sp.type; return "T" + i; });
+    const P2 = planWeek({ ...wi, order: [...W.doneKeys, ...tk], fitk });
+    if (!P2.unplaced.length && tk.length) tip = `<div class="notice info small">Ton padel ne laisse pas la place pour ${MODE_TXT[mode]} cette semaine. <button class="btn sm" data-mode="${mode - 1}" type="button" style="margin-top:8px">Passer à ${MODE_TXT[mode - 1]}</button></div>`;
   }
-  const info = { 3: "Séances A, B et C.", 2: "Séances 1 et 2 : l'essentiel de A, B et C en deux fois.", 1: "Une séance « L'essentiel » pour garder ta force et ta détente." }[mode];
-  return `<div class="modebox"><div><b>Cette semaine</b><div class="small muted">${info} Tu peux changer en cours de semaine : la suite s'adapte.</div></div><div class="mseg-row" role="group" aria-label="Nombre de séances cette semaine">${seg}</div></div>${tip}`;
+  const info = { 3: "Le programme complet en 3 séances.", 2: "Tout le programme (A, B et C) réparti en 2 séances.", 1: "Tout le programme ramené à l'essentiel en 1 séance." }[mode];
+  return `<div class="modebox"><div><b>Cette semaine</b><div class="small muted">${info} Les séances restantes sont recalculées exercice par exercice selon ce que tu as déjà fait.</div></div><div class="mseg-row" role="group" aria-label="Nombre de séances cette semaine">${seg}</div></div>${tip}`;
 }
 function padelWeekHtml(wi) {
   const P = planWeek(wi); const total = P.days.reduce((s, d) => s + padelOn(d).reduce((t, p) => t + (+p.dur || 0), 0), 0);
@@ -1058,7 +1174,7 @@ function renderHome() {
   const chips = [];
   if (wi.deload) chips.push(`<span class="chip warn">Semaine allégée · −40 % de séries</span>`);
   if (wi.tournament) chips.push(`<span class="chip warn">Semaine de tournoi</span>`);
-  if (S.current) chips.push(`<span class="chip ball">Séance ${S.current.session} en cours</span>`);
+  if (S.current) chips.push(`<span class="chip ball">${titleOf(S.current.session)} en cours</span>`);
   const cards = order.map(k => {
     const p = PROGRAM[k]; const isDone = done.has(k); const skip = false;
     const status = S.current?.session === k ? `<span class="chip ball">En cours</span>` : isDone ? `<span class="chip good">Faite</span>` : skip ? `<span class="chip">À sauter</span>` : `<span class="arrow">›</span>`;
@@ -1067,7 +1183,7 @@ function renderHome() {
       <div><h3>${p.sub}</h3><div class="small muted">${p.dur}</div></div>
       ${status}</a>`;
   }).join("");
-  const recent = S.logs.slice(0, 3).map(l => `<div class="row between small"><span>${frDate(l.date)} · Séance ${l.session}</span><span class="muted">S${l.week}${l.durationMin ? " · " + l.durationMin + " min" : ""}</span></div>`).join("");
+  const recent = S.logs.slice(0, 3).map(l => `<div class="row between small"><span>${frDate(l.date)} · ${titleOf(l.session)}</span><span class="muted">S${l.week}${l.durationMin ? " · " + l.durationMin + " min" : ""}</span></div>`).join("");
   app.innerHTML = `
   <div class="stack">
     ${wi.over ? `<div class="notice">Tes 12 semaines sont terminées. Fais tes tests de la semaine 12, puis lance le cycle ${cycleNo() + 1} : ${(cycleNo() + 1) % 2 === 0 ? "quelques exercices changent pour relancer la progression, " : "retour aux exercices du cycle 1, "}tes charges repartent de tes dernières séances.<button class="btn primary block" id="next-cycle" type="button" style="margin-top:10px">Lancer le cycle ${cycleNo() + 1}</button></div>` : ""}
@@ -1117,7 +1233,7 @@ function renderHome() {
 let saveT = null;
 function saveCurrent() { clearTimeout(saveT); saveT = setTimeout(() => Store.set("current", S.current).catch(() => toast("Sauvegarde impossible")), 1000); }
 function ensureCurrent(key) {
-  if (!S.current) { S.current = { session: key, startedAt: Date.now(), entries: {}, warm: [] }; }
+  if (!S.current) { S.current = { session: key, startedAt: Date.now(), entries: {}, warm: [], ...(PROGRAM[key]?.spec ? { spec: PROGRAM[key].spec } : {}) }; }
   return S.current;
 }
 
@@ -1125,11 +1241,11 @@ function renderSession(key) {
   const p = PROGRAM[key]; if (!p) { location.hash = "#accueil"; return; }
   if (S.current && S.current.session !== key) {
     app.innerHTML = `<div class="stack"><a class="back" href="#accueil">‹ Semaine</a>
-      <h1>Séance ${S.current.session} en cours</h1>
-      <p class="muted">Tu as déjà commencé la séance ${S.current.session}. Termine-la ou abandonne-la avant d'ouvrir la séance ${key}.</p>
-      <a class="btn primary block" href="#seance-${S.current.session.toLowerCase()}">Reprendre la séance ${S.current.session}</a>
-      <button class="btn danger block" id="abandon" type="button">Abandonner la séance ${S.current.session}</button></div>`;
-    $("#abandon").onclick = () => confirmSheet(`Abandonner la séance ${S.current.session} ?`, "Ce que tu as noté sera perdu.", "Abandonner", async () => { S.current = null; await Store.set("current", null).catch(() => {}); route(); });
+      <h1>${titleOf(S.current.session)} en cours</h1>
+      <p class="muted">Tu as déjà commencé la ${low(titleOf(S.current.session))}. Termine-la ou abandonne-la avant d'en ouvrir une autre.</p>
+      <a class="btn primary block" href="#seance-${S.current.session.toLowerCase()}">Reprendre la ${low(titleOf(S.current.session))}</a>
+      <button class="btn danger block" id="abandon" type="button">Abandonner la ${low(titleOf(S.current.session))}</button></div>`;
+    $("#abandon").onclick = () => confirmSheet(`Abandonner la ${low(titleOf(S.current.session))} ?`, "Ce que tu as noté sera perdu.", "Abandonner", async () => { S.current = null; await Store.set("current", null).catch(() => {}); route(); });
     return;
   }
   const wi = weekInfo();
@@ -1147,9 +1263,9 @@ function renderSession(key) {
     ${formHtml(cur)}
     ${wi.lowForm ? `<div class="notice small">Forme basse : ${wi.form === 1 ? "deux séries de moins" : "une série de moins"} par exercice, mêmes charges ou un cran en dessous. Si ça ne passe vraiment pas, une séance M ou du repos valent mieux.</div>` : ""}
     ${wi.fatigue && key !== "M" && !wi.lowForm && !wi.deload && !wi.tournament ? `<div class="notice info small">Padel aujourd'hui ou grosse séance hier : une série de moins par exercice.</div>` : ""}
-    ${key === "C" && wi.padelWeek >= 180 ? `<div class="notice info small">Tu as beaucoup de padel cette semaine : le cardio de fin est divisé par deux.</div>` : ""}
+    ${sessItems(key).some(e => e.id === "cardio") && wi.padelWeek >= 180 ? `<div class="notice info small">Tu as beaucoup de padel cette semaine : le cardio de fin est divisé par deux.</div>` : ""}
     ${p.intro ? `<details class="how" style="border:1px solid var(--line);border-radius:var(--r)" ${S.logs.some(l => l.session === key) ? "" : "open"}><summary>Comment se passe la séance</summary><div class="how-body"><ul style="margin:0">${p.intro.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div></details>` : ""}
-    ${p.warning ? `<div class="notice ${key === "A" ? "" : "info"} small">${p.warning}</div>` : ""}
+    ${p.warning ? `<div class="notice ${(FITK[key] || key) === "A" ? "" : "info"} small">${p.warning}</div>` : ""}
     <details class="warm" ${warmDone < WU.length ? "open" : ""}>
       <summary><h3>Échauffement</h3><span class="chip ${warmDone === WU.length ? "good" : ""}" id="wcount">${warmDone}/${WU.length}</span></summary>
       <div class="warm-list">${WU.map((w, i) => `<button class="witem ${warm[i] ? "done" : ""}" data-w="${i}" type="button"><span class="box">✓</span><span class="wname">${esc(w[0])}<small>${esc(w[2])}</small></span><span class="wdose">${esc(w[1])}</span></button>`).join("")}</div>
@@ -1424,7 +1540,7 @@ function finishSession(key) {
     const clean = {};
     for (const [k, arr] of Object.entries(c.entries)) clean[k] = (arr || []).map(s => ({ kg: s?.kg ?? null, reps: s?.reps ?? null, done: !!s?.done }));
     const log = { session: key, date: new Date().toISOString(), week: wi.week, bloc: wi.bloc + 1, deload: wi.deload, tournament: wi.tournament,
-      cycleStart: S.settings.startDate, cycle: cycleNo(), form: c.form ?? null, durationMin: Math.max(1, Math.round((Date.now() - c.startedAt) / 60000)), entries: clean };
+      cycleStart: S.settings.startDate, cycle: cycleNo(), ...(c.spec ? { spec: c.spec } : {}), form: c.form ?? null, durationMin: Math.max(1, Math.round((Date.now() - c.startedAt) / 60000)), entries: clean };
     try {
       const id = await Store.addLog(log);
       S.logs.unshift({ ...log, _id: id }); S.current = null; stopTimer(); stopReact();
@@ -2049,9 +2165,9 @@ function bindHealthSettings() {
 let bilanMonth = null;
 function weekComplete(monIso) {
   const sun = plusDays(monIso, 6);
-  const done = new Set(weekLogs(monIso).map(l => l.session));
+  const done = weekLogs(monIso);
   const tour = (S.comp?.results || []).concat(S.comp?.upcoming || []).some(t => t.date >= monIso && t.date <= sun);
-  return done.size >= weekMode(monIso);
+  return done.length >= weekMode(monIso);
 }
 function streak() {
   let mon = plusDays(isoDate(mondayOf(new Date())), -7), n = 0;
