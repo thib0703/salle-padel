@@ -423,10 +423,15 @@ const PROGRAM = {
         how: "Corde à la poulie haute. Coudes collés au corps, pousse vers le bas jusqu'à bras tendus en écartant la corde en bas, remonte lentement.",
         cues: ["Seuls les avant-bras bougent.", "Serre 1 s bras tendus."],
         video: yt("tricep rope pushdown technique") },
-      { id: "prevention", name: "Rotations externes + prono/supination", sets: same(2), reps: same("15+15"), rest: 30, kind: "check",
-        why: "Prévention épaule et coude",
-        how: "Rotations externes à la poulie (coude collé, à 90°), puis avant-bras posé sur un banc, haltère léger tenu par une extrémité : paume en haut, paume en bas.",
-        cues: ["Très léger, lent et contrôlé."],
+      { id: "rotext", name: "Rotations externes à la poulie", unit: "/ bras", sets: same(2), reps: same("15"), rest: 30, ss: "prev", ssRest: 30, kind: "load", inc: 1,
+        why: "Prévention épaule",
+        how: "Poulie à hauteur de coude, de profil. Coude collé au corps et plié à 90°, tourne l'avant-bras vers l'extérieur, puis reviens lentement. Toutes les répétitions d'un bras, puis l'autre.",
+        cues: ["Très léger : l'épaule travaille, pas le dos.", "Le coude ne décolle jamais du corps."],
+        video: yt("cable external rotation") },
+      { id: "pronosup", name: "Prono-supination haltère", unit: "/ bras", sets: same(2), reps: same("15"), rest: 30, ss: "prev", ssRest: 30, kind: "load", inc: 1,
+        why: "Prévention coude (épicondylite)",
+        how: "Avant-bras posé sur un banc, poignet dans le vide, haltère tenu par une extrémité. Tourne lentement : paume vers le haut, puis paume vers le bas = 1 répétition. Toutes les répétitions d'un bras, puis l'autre.",
+        cues: ["Très léger et lent.", "Plus tu tiens l'haltère loin de la charge, plus c'est dur : garde la même prise d'une fois sur l'autre.", "Charge = poids de l'haltère."],
         video: yt("pronation supination haltère") }
     ] }]
   },
@@ -654,17 +659,17 @@ function weekLogs(mon) { const sun = plusDays(mon, 6); return S.logs.filter(l =>
    (exercice par exercice, quelle que soit la séance), puis répartit TOUT ce qui reste dans les séances restantes.
    Si ça dépasse la durée d'une séance normale, elle retire d'abord des séries aux exercices secondaires ;
    elle ne retire un exercice qu'en dernier recours, en le disant. */
-const RANK = ["pieds", "splitstep", "boxjump", "bonds", "pompesexp", "rotpoulie", "squat", "swing", "hipthrust", "bulgare", "rdl", "fentelat", "incline", "couche", "tractions", "militaire", "rowing", "laterales", "facepull", "curl", "triceps", "copenhagen", "farmer", "mollets", "pallof", "prevention", "cardio"];
+const RANK = ["pieds", "splitstep", "boxjump", "bonds", "pompesexp", "rotpoulie", "squat", "swing", "hipthrust", "bulgare", "rdl", "fentelat", "incline", "couche", "tractions", "militaire", "rowing", "laterales", "facepull", "curl", "triceps", "copenhagen", "farmer", "mollets", "pallof", "rotext", "pronosup", "cardio"];
 // 1 = indispensable, 2 = important, 3 = secondaire
-const PRIO = { boxjump: 1, squat: 1, bulgare: 2, rdl: 2, fentelat: 2, mollets: 3, pallof: 3, rotpoulie: 1, incline: 1, tractions: 1, militaire: 2, rowing: 2, laterales: 3, facepull: 3, curl: 3, triceps: 3, prevention: 2, pieds: 3, splitstep: 1, bonds: 2, pompesexp: 3, swing: 2, hipthrust: 2, couche: 2, copenhagen: 1, farmer: 3, cardio: 3 };
+const PRIO = { boxjump: 1, squat: 1, bulgare: 2, rdl: 2, fentelat: 2, mollets: 3, pallof: 3, rotpoulie: 1, incline: 1, tractions: 1, militaire: 2, rowing: 2, laterales: 3, facepull: 3, curl: 3, triceps: 3, rotext: 2, pronosup: 2, pieds: 3, splitstep: 1, bonds: 2, pompesexp: 3, swing: 2, hipthrust: 2, couche: 2, copenhagen: 1, farmer: 3, cardio: 3 };
 const HEAVY = ["squat", "bulgare", "rdl", "fentelat"], JUMPS = ["pieds", "splitstep", "boxjump", "bonds"];
 const PUSHB = ["incline", "militaire"], PULLB = ["tractions", "rowing", "facepull"]; // curl + triceps restent ensemble (superset)
 const SUBST = { cardio: "Cardio en intervalles : ton padel le remplace cette semaine.", pieds: "Pieds rapides : fais-les en séance M à la maison." };
-const EXPLO = ["pieds", "splitstep", "boxjump", "bonds", "pompesexp", "rotpoulie"], CORE = ["copenhagen", "pallof", "prevention", "mollets"];
+const EXPLO = ["pieds", "splitstep", "boxjump", "bonds", "pompesexp", "rotpoulie"], CORE = ["copenhagen", "pallof", "rotext", "pronosup", "mollets"];
 const BASE_OF = Object.fromEntries(Object.entries(VARIANTS).map(([b, v]) => [v.id, b]));
 const HOME_OF = {}; ["A", "B", "C"].forEach(k => baseItems(k).forEach(e => { HOME_OF[e.id] = k; }));
 const WARM_MIN = 10;
-const WORK = { splitstep: 10, pieds: 20, boxjump: 20, pompesexp: 20, copenhagen: 50, farmer: 60, mollets: 60, prevention: 60 }; // secondes d'effort par série
+const WORK = { splitstep: 10, pieds: 20, boxjump: 20, pompesexp: 20, copenhagen: 50, farmer: 60, mollets: 60, rotext: 60, pronosup: 60 }; // secondes d'effort par série
 const isDyn = k => /^S\d$/.test(k);
 function exMin(ex, sets, bloc) {
   if (ex.kind === "interval") { const m = String(ex.reps[bloc]).match(/(\d+)\s*s\s*\/\s*(\d+)/); return (sets * (m ? +m[1] + +m[2] : 35) + 60) / 60; }
@@ -955,7 +960,8 @@ function ssOf(list, ex) {
 }
 const restOf = (list, ex) => { const s = ssOf(list, ex); return s ? (s.first ? 0 : ex.ssRest || ex.rest) : ex.rest; };
 // Tous les exercices possibles (base + variantes), pour l'historique
-function allItems(key) { const b = /^S\d$/.test(key) ? ["A", "B", "C"].flatMap(baseItems) : PROGRAM[key] ? baseItems(key) : []; return [...b, ...b.filter(e => VARIANTS[e.id]).map(e => ({ ...e, ...VARIANTS[e.id] }))]; }
+const LEGACY = [{ id: "prevention", name: "Rotations externes + prono/supination", kind: "check" }]; // anciens exercices, pour l'historique
+function allItems(key) { const b = [...(/^S\d$/.test(key) ? ["A", "B", "C"].flatMap(baseItems) : PROGRAM[key] ? baseItems(key) : []), ...LEGACY]; return [...b, ...b.filter(e => VARIANTS[e.id]).map(e => ({ ...e, ...VARIANTS[e.id] }))]; }
 
 const app = $("#app");
 function setTab(t) { document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === t)); }
@@ -1268,7 +1274,7 @@ function renderSession(key) {
   const warmDone = WU.filter((_, i) => warm[i]).length;
   let n = 0;
   const all = sessItems(key);
-  const card = ex => { const s = ssOf(all, ex); return exCard(ex, ++n, wi, cur, restOf(all, ex), s ? (s.first ? "puis " + s.partner.name.split(" ")[0].toLowerCase() + " direct" : "puis repos " + restLabel(ex.ssRest || ex.rest)) : ""); };
+  const card = ex => { const s = ssOf(all, ex); return exCard(ex, ++n, wi, cur, restOf(all, ex), s ? (s.first ? "puis enchaîne" : "puis repos " + restLabel(ex.ssRest || ex.rest)) : ""); };
   const groups = p.groups.map(g => { const its = g.items.map(vx); let h = "";
     for (let i = 0; i < its.length; i++) { const s = ssOf(all, its[i]);
       if (s?.first && its[i + 1]?.id === s.partner.id) { h += `<div class="ss"><div class="ss-h">Superset · enchaîne les deux sans repos, puis ${restLabel(s.partner.ssRest || s.partner.rest)} de repos</div>${card(its[i])}${card(its[i + 1])}</div>`; i++; }
