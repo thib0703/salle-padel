@@ -378,7 +378,7 @@ const PROGRAM = {
     ] }]
   },
   B: {
-    title: "Séance B", sub: "Haut du corps + rotation", day: "Mercredi", dur: "60 min",
+    title: "Séance B", sub: "Haut du corps + rotation + bras", day: "Mercredi", dur: "65-70 min",
     warning: "Peut se faire la veille d'un match.",
     groups: [{ items: [
       { id: "rotpoulie", name: "Rotation explosive à la poulie", unit: "/ côté", sets: same(4), reps: same("5"), rest: 60, kind: "load", inc: 1,
@@ -411,6 +411,16 @@ const PROGRAM = {
         how: "Corde à la poulie haute. Tire vers le visage en écartant les mains, coudes hauts.",
         cues: ["Léger, contraction en fin de mouvement."],
         video: yt("face pull technique") },
+      { id: "curl", name: "Curl marteau haltères", sets: same(3), reps: same("10-12"), rest: 60, kind: "load", inc: 1,
+        why: "Biceps, avant-bras, protège le coude",
+        how: "Debout, un haltère dans chaque main, paumes face à face (prise marteau). Monte en pliant les coudes sans les décoller du corps, redescends lentement en 2 s.",
+        cues: ["Coudes fixes, pas d'élan avec le dos.", "1 à 2 répétitions en réserve : jamais à l'échec la veille d'un match.", "Charge = poids d'un haltère."],
+        video: yt("hammer curl technique") },
+      { id: "triceps", name: "Extension triceps à la poulie (corde)", sets: same(3), reps: same("10-12"), rest: 60, kind: "load", inc: 2.5,
+        why: "Triceps : smash et bandeja",
+        how: "Corde à la poulie haute. Coudes collés au corps, pousse vers le bas jusqu'à bras tendus en écartant la corde en bas, remonte lentement.",
+        cues: ["Seuls les avant-bras bougent.", "Serre 1 s bras tendus."],
+        video: yt("tricep rope pushdown technique") },
       { id: "prevention", name: "Rotations externes + prono/supination", sets: same(2), reps: same("15+15"), rest: 30, kind: "check",
         why: "Prévention épaule et coude",
         how: "Rotations externes à la poulie (coude collé, à 90°), puis avant-bras posé sur un banc, haltère léger tenu par une extrémité : paume en haut, paume en bas.",
@@ -596,6 +606,8 @@ const VARIANTS = {
   rdl: { id: "rdl1", name: "Soulevé de terre roumain une jambe", unit: "/ jambe", how: "Un haltère dans la main opposée à la jambe d'appui. Penche le buste en tendant la jambe libre derrière toi, dos plat, jusqu'à l'étirement de l'ischio. Remonte en poussant la hanche.", cues: ["Bassin bien horizontal.", "Charge = poids de l'haltère."], inc: 2, video: yt("single leg romanian deadlift dumbbell") },
   incline: { id: "inclinebarre", name: "Développé incliné barre", how: "Banc à 30°. Prise un peu plus large que les épaules, descends la barre en haut de la poitrine, pousse.", cues: ["Omoplates serrées.", "Un pareur si c'est lourd."], inc: 2.5 },
   militaire: { id: "arnold", name: "Arnold press", how: "Assis, haltères devant le visage paumes vers toi. En poussant au-dessus de la tête, tourne les paumes vers l'avant. Redescends en sens inverse.", cues: ["Ne creuse pas le bas du dos."], video: yt("arnold press") },
+  curl: { id: "curlincline", name: "Curl incliné haltères", how: "Assis sur un banc incliné à 45°, bras pendants, paumes vers l'avant. Monte les haltères sans avancer les coudes, redescends lentement jusqu'à bras tendus.", cues: ["Les coudes restent derrière le buste.", "Charge = poids d'un haltère."], video: yt("incline dumbbell curl") },
+  triceps: { id: "tricepsnuque", name: "Extension triceps au-dessus de la tête (corde)", how: "Dos à la poulie, corde tenue derrière la tête, buste légèrement penché en avant. Tends les bras vers l'avant et le haut, coudes fixes, puis reviens lentement.", cues: ["Coudes serrés, pointés vers l'avant.", "Bon étirement en bas, sans forcer l'épaule."], video: yt("overhead cable tricep extension") },
   rowing: { id: "rowpoulie", name: "Tirage horizontal poulie", how: "Assis à la poulie basse, dos droit. Tire la poignée vers le nombril en serrant les omoplates, retour lent bras tendus.", cues: ["Le buste ne bascule pas d'avant en arrière."], inc: 2.5 }
 };
 const cycleNo = () => S.settings?.cycle || 1;
@@ -605,18 +617,20 @@ const ORDER = ["A", "B", "C"];
 
 /* ---- Semaines à 1, 2 ou 3 séances : mêmes exercices (mêmes ids, donc mêmes charges suivies) regroupés autrement ---- */
 const exOf = id => ["A", "B", "C"].map(k => baseItems(k).find(e => e.id === id)).find(Boolean);
-function combo(title, sub, letter, dur, ids, extra = {}) { return { title, sub, letter, dur, groups: [{ items: ids.map(exOf) }], ...extra }; }
-PROGRAM.X1 = combo("Séance 1", "Jambes + pecs + rotation", "1", "65-70 min", ["boxjump", "squat", "bulgare", "fentelat", "incline", "rotpoulie", "mollets"],
+// "curl:2" = même exercice, mais en 2 séries (semaines à 1 séance et séances express)
+const exIn = t => { const [id, n] = t.split(":"); const ex = exOf(id); return n ? { ...ex, sets: same(+n) } : ex; };
+function combo(title, sub, letter, dur, ids, extra = {}) { return { title, sub, letter, dur, groups: [{ items: ids.map(exIn) }], ...extra }; }
+PROGRAM.X1 = combo("Séance 1", "Jambes + pecs + rotation", "1", "65-70 min", ["boxjump", "squat", "bulgare", "fentelat", "incline", "rotpoulie", "triceps", "mollets"],
   { warning: "Semaine à 2 séances. Séance jambes : jamais la veille d'un match, garde 48 h.", intro: ["Semaine à 2 séances : la séance 1 et la séance 2 couvrent ensemble l'essentiel de A, B et C.", "Le cardio en intervalles saute : ton padel le remplace. Les pieds rapides et les appuis, fais-les en séance M à la maison."] });
-PROGRAM.X2 = combo("Séance 2", "Dos + appuis + chaîne arrière", "2", "65-70 min", ["splitstep", "bonds", "rdl", "tractions", "militaire", "laterales", "facepull", "copenhagen"],
+PROGRAM.X2 = combo("Séance 2", "Dos + appuis + chaîne arrière", "2", "65-70 min", ["splitstep", "bonds", "rdl", "tractions", "militaire", "laterales", "facepull", "curl", "copenhagen"],
   { warning: "Semaine à 2 séances. Pas de sauts ni de sprints la veille d'un match." });
-PROGRAM.E = combo("L'essentiel", "Tout le corps en 1 séance", "E", "60 min", ["boxjump", "squat", "tractions", "incline", "rotpoulie", "copenhagen"],
+PROGRAM.E = combo("L'essentiel", "Tout le corps en 1 séance", "E", "65 min", ["boxjump", "squat", "tractions", "incline", "rotpoulie", "curl:2", "triceps:2", "copenhagen"],
   { warning: "Semaine à 1 séance : le minimum pour garder ta force et ta détente. Jamais la veille d'un match.", intro: ["Semaine chargée : cette séance garde l'essentiel. Si tu as 20 min un soir, ajoute une séance M à la maison."] });
-PROGRAM.EBC = combo("Express B+C", "Haut du corps + appuis", "⚡", "55-60 min", ["splitstep", "bonds", "rotpoulie", "tractions", "incline", "militaire", "copenhagen"],
+PROGRAM.EBC = combo("Express B+C", "Haut du corps + appuis", "⚡", "60-65 min", ["splitstep", "bonds", "rotpoulie", "tractions", "incline", "militaire", "curl:2", "triceps:2", "copenhagen"],
   { warning: "Tu as fait la A et il ne te reste qu'une séance : celle-ci reprend l'essentiel de la B et de la C. Pas de sprints la veille d'un match." });
 PROGRAM.EAC = combo("Express A+C", "Jambes + appuis", "⚡", "55-60 min", ["boxjump", "squat", "bulgare", "splitstep", "bonds", "fentelat", "copenhagen"],
   { warning: "Tu as fait la B et il ne te reste qu'une séance : celle-ci reprend l'essentiel de la A et de la C. Jamais la veille d'un match." });
-PROGRAM.EAB = combo("Express A+B", "Jambes + haut du corps", "⚡", "60 min", ["squat", "bulgare", "tractions", "incline", "rotpoulie", "militaire", "pallof"],
+PROGRAM.EAB = combo("Express A+B", "Jambes + haut du corps", "⚡", "65 min", ["squat", "bulgare", "tractions", "incline", "rotpoulie", "militaire", "curl:2", "triceps:2", "pallof"],
   { warning: "Tu as fait la C et il ne te reste qu'une séance : celle-ci reprend l'essentiel de la A et de la B. Jamais la veille d'un match." });
 const GYM = ["A", "B", "C", "X1", "X2", "E", "EBC", "EAC", "EAB"];
 const isGym = k => GYM.includes(k);
