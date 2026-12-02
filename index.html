@@ -73,6 +73,11 @@ h3 { font-size: 19px; }
 .mseg-row { display: flex; gap: 4px; background: var(--court-3); border-radius: 12px; padding: 3px; flex: 0 0 auto; }
 .mseg { width: 38px; height: 38px; border: 0; border-radius: 9px; background: transparent; color: inherit; font: inherit; font-weight: 700; font-size: 17px; }
 .mseg.on { background: var(--ball); color: var(--ball-ink); }
+.modebox.ask { flex-direction: column; align-items: stretch; border-color: var(--ball); }
+.mq { display: flex; align-items: center; gap: 14px; text-align: left; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--court-3); color: inherit; font: inherit; }
+.mq .num { font-size: 28px; width: 40px; text-align: center; color: var(--ball); }
+.mq small { display: block; color: var(--muted, #9aa); font-size: 13px; margin-top: 2px; }
+.mq.on { border-color: var(--ball); }
 .letter { width: 56px; height: 56px; border-radius: 12px; display: grid; place-items: center; font-family: var(--display); font-size: 34px; font-weight: 700; background: var(--court-3); }
 .sess.next .letter { background: var(--ball); color: var(--ball-ink); }
 .arrow { font-size: 22px; color: var(--muted); }
@@ -383,11 +388,14 @@ const PROGRAM = {
     title: "Séance B", sub: "Haut du corps complet + rotation + bras", day: "Mercredi", dur: "70-75 min",
     warning: "Peut se faire la veille d'un match.",
     groups: [{ items: [
-      { id: "rotpoulie", name: "Rotation explosive à la poulie", unit: "/ côté", sets: same(4), reps: same("5"), rest: 60, kind: "load", inc: 1,
-        why: "Puissance de rotation",
-        how: "Poulie à hauteur de poitrine, charge légère à moyenne. De profil, tourne d'abord les hanches, puis les épaules, et tire la poignée d'un coup sec de l'autre côté, comme un coup droit. Retour lent.",
-        cues: ["La force part des hanches.", "Aller explosif, retour en 2 s."],
-        video: yt("cable rotation explosive") },
+      { id: "mbrot", name: "Lancer rotatif au médecine-ball", unit: "/ côté", sets: same(4), reps: same("5"), rest: 60, kind: "check",
+        why: "Puissance de rotation : tes coups droits, revers et smashs",
+        how: "De profil à un mur, tu lances le médecine-ball contre le mur en tournant les hanches, comme un coup droit, puis tu le rattrapes.",
+        setup: "Prends un médecine-ball de 3 à 5 kg (un ballon qui peut taper le mur). Mets-toi de profil au mur, à environ 1 m, pieds écartés, genoux un peu pliés.",
+        steps: ["Tiens le ballon à deux mains devant ton ventre, et amène-le vers ta hanche du côté opposé au mur, en tournant le buste.", "D'un coup, tourne les hanches vers le mur en pivotant le pied arrière, puis les épaules, et lâche le ballon contre le mur, bras presque tendus.", "Rattrape-le au rebond, replace-toi, et recommence : 5 lancers, puis retourne-toi pour l'autre côté."],
+        feel: "Les côtés du ventre et les hanches. Tu dois être essoufflé après 5 lancers vraiment à fond.",
+        cues: ["Ce sont les hanches qui lancent, pas les bras.", "Chaque lancer à 100 % : si ça ralentit, arrête la série.", "Pas de médecine-ball ? Rotation explosive à la poulie : même mouvement avec une poignée, charge légère."],
+        video: yt("medicine ball rotational throw wall") },
       { id: "incline", name: "Développé incliné haltères", sets: same(3), reps: ["10-12", "8-10", "8-10"], rest: 120, kind: "load", inc: 2,
         why: "Haut des pectoraux",
         how: "Banc à 30°. Descends lentement jusqu'à la poitrine, coudes à 45° du corps, puis pousse.",
@@ -441,20 +449,35 @@ const PROGRAM = {
     ] }]
   },
   C: {
-    title: "Séance C", sub: "Vitesse, appuis + chaîne arrière + pecs", day: "Vendredi", dur: "65 min",
+    title: "Séance C", sub: "Appuis, détente + chaîne arrière + pecs", day: "Vendredi", dur: "65 min",
     groups: [
-      { name: "Bloc 1 · Vitesse et appuis", items: [
+      { name: "Bloc 1 · Explosivité et appuis", items: [
         { id: "pieds", name: "Pieds rapides sur une ligne", sets: same(3), reps: same("20 s"), rest: 40, kind: "check",
-          how: "Une ligne au sol ou deux disques à 50 cm. 20 s à fond, une variante par série : 1) sauts latéraux pieds joints, 2) avant-arrière, 3) pas chassés en touchant chaque disque.",
-          cues: ["Sur l'avant du pied, le plus de contacts possible."] },
-        { id: "splitstep", name: "Split-step + sprint 5 m", sets: same(8), reps: same("1"), rest: 45, kind: "check",
-          how: "Petit saut d'appel sur place, puis sprint de 5 m dans une direction (avant, arrière, gauche, droite), idéalement sur un signal.",
-          cues: ["Premier pas explosif, buste bas.", "Reviens en marchant."],
-          video: yt("split step padel") },
+          why: "Des pieds plus rapides pour te replacer",
+          how: "Des petits sauts très rapides par-dessus une ligne au sol, 20 secondes à fond, sur place.",
+          setup: "Trouve une ligne au sol (un marquage, le bord d'un tapis) ou pose un disque plat par terre. Mets-toi juste à côté.",
+          variants: ["pieds joints, saute à gauche de la ligne puis à droite, le plus vite possible.", "pieds joints, saute devant la ligne puis derrière.", "en ciseaux : un pied devant la ligne, l'autre derrière, et tu inverses les pieds en sautant."],
+          steps: ["Coche la case après chaque série et récupère pendant le chrono."],
+          feel: "Les mollets qui chauffent et le souffle court à la fin des 20 secondes.",
+          cues: ["Reste sur l'avant des pieds, talons décollés.", "Saute à peine : 2-3 cm du sol suffisent, c'est la vitesse qui compte.", "Regard devant toi, pas sur tes pieds."],
+          video: yt("exercice pieds rapides ligne au sol") },
         { id: "bonds", name: "Bonds latéraux une jambe", unit: "/ côté", sets: same(3), reps: same("5"), rest: 60, kind: "check",
-          how: "Saute de côté d'une jambe à l'autre (patineur), tiens 2 s en équilibre à chaque réception.",
-          bloc: ["Bonds courts, réception parfaite.", "Bonds plus longs.", "Bonds longs et réactifs."],
+          why: "Tes départs sur les côtés et la stabilité de tes genoux",
+          how: "Tu sautes de côté d'une jambe sur l'autre, comme un patineur, et tu tiens 2 secondes en équilibre à chaque réception.",
+          setup: "Il te faut environ 2 m de place sur les côtés, sur un sol qui ne glisse pas.",
+          steps: ["Debout sur la jambe droite, genou un peu plié, l'autre pied décollé.", "Pousse fort sur la jambe droite pour sauter vers la gauche, et retombe sur la jambe gauche seulement.", "Bloque-toi 2 secondes, immobile, genou plié et aligné avec le pied. Les bras t'aident à l'équilibre.", "Repars vers la droite. Un saut de chaque côté = 1 répétition."],
+          feel: "Les fesses et la cuisse qui freinent à la réception. Une réception silencieuse = bien amortie.",
+          cues: ["Le genou ne rentre jamais vers l'intérieur.", "Si tu vacilles, fais des bonds plus courts."],
+          bloc: ["Bonds courts, réception parfaite.", "Bonds plus longs.", "Bonds longs et réactifs : tu repars dès que tu es stable."],
           video: yt("skater jumps lateral bounds") },
+        { id: "slam", name: "Slam ball", sets: same(3), reps: same("6"), rest: 60, kind: "check",
+          why: "Puissance du haut du corps et des abdos : ton smash",
+          how: "Tu montes le médecine-ball au-dessus de la tête et tu le jettes au sol de toutes tes forces.",
+          setup: "Prends un slam ball (le médecine-ball mou, qui ne rebondit pas) de 6 à 10 kg. Pieds écartés de la largeur des épaules, avec de la place devant toi.",
+          steps: ["Tiens le ballon à deux mains devant toi.", "Monte-le bien au-dessus de la tête en te grandissant, sur la pointe des pieds, bras tendus.", "D'un coup, contracte les abdos et lance le ballon au sol juste devant tes pieds, le plus fort possible, en pliant les genoux.", "Ramasse-le, dos plat (fléchis les jambes), et enchaîne."],
+          feel: "Les abdos, les dorsaux et les bras. Le souffle court au bout de 6.",
+          cues: ["Chaque lancer à 100 %.", "Ballon qui rebondit ? Il peut te revenir au visage : prends un slam ball.", "Pas de slam ball ? Tirage explosif à la poulie haute, corde à deux mains, du haut vers les cuisses."],
+          video: yt("medicine ball slam technique") },
         { id: "pompesexp", name: "Pompes explosives", sets: same(3), reps: same("6"), rest: 60, kind: "check",
           why: "Pecs explosifs : la poussée de ta bandeja et de ta volée",
           how: "Descente contrôlée, puis pousse le plus fort possible pour que les mains décollent. Trop dur ? Mains sur un banc.",
@@ -462,8 +485,12 @@ const PROGRAM = {
       ] },
       { name: "Bloc 2 · Force", items: [
         { id: "swing", name: "Kettlebell swing", sets: same(4), reps: same("10"), rest: 60, kind: "load", inc: 4,
-          how: "La kettlebell passe entre les jambes (fesses en arrière, dos plat), puis un coup de hanches violent la monte à hauteur de poitrine. Les bras ne lancent pas.",
-          cues: ["Charnière de hanches, pas un squat.", "Pas de kettlebell ? Haltère tenu par une extrémité."],
+          why: "Explosivité des hanches : tes sauts et tes poussées",
+          how: "La kettlebell se balance entre tes jambes, puis un coup de hanches la projette à hauteur de poitrine. Ce sont les hanches qui lancent, pas les bras.",
+          setup: "Kettlebell posée au sol, environ 30 cm devant toi. Pieds un peu plus écartés que les épaules. Commence vers 12-16 kg.",
+          steps: ["Penche-toi en poussant les fesses en arrière, dos plat, et attrape la poignée à deux mains.", "Lance-la en arrière entre tes jambes, comme une passe de rugby, avant-bras contre l'intérieur des cuisses.", "Tout de suite, pousse les hanches vers l'avant d'un coup sec en serrant les fesses : tu te retrouves debout, droit, et la kettlebell monte toute seule à hauteur de poitrine, bras tendus et relâchés.", "Laisse-la redescendre entre les jambes en repoussant les fesses en arrière, et enchaîne."],
+          feel: "Les fesses et l'arrière des cuisses. Pas le bas du dos : si tu le sens là, ton dos s'arrondit.",
+          cues: ["C'est une charnière de hanches (fesses en arrière), pas un squat (genoux en avant).", "Les bras sont des cordes : ils ne lèvent rien.", "Pas de kettlebell ? Haltère tenu à deux mains par une extrémité."],
           video: yt("kettlebell swing technique") },
         { id: "rdl", name: "Soulevé de terre roumain", sets: same(3), reps: ["10-12", "8-10", "8-10"], rest: 120, kind: "load", inc: 2.5,
           why: "Ischios, chaîne arrière : protège tes sprints",
@@ -476,8 +503,12 @@ const PROGRAM = {
           cues: ["Buste penché = pecs ; buste droit = triceps.", "Trop dur ? Machine dips assistée, ou pieds sur un banc.", "Plus de 12 propres ? Ajoute du lest (ceinture ou haltère entre les pieds)."],
           video: yt("dips pectoraux technique") },
         { id: "copenhagen", name: "Copenhagen plank", unit: "/ côté", sets: same(3), reps: same("20 s"), rest: 45, kind: "check",
-          how: "Planche latérale sur l'avant-bras, pied du dessus posé sur un banc, corps aligné. Trop dur : genou sur le banc.",
-          cues: ["Protège les adducteurs, la blessure classique du padel."],
+          why: "Protège tes adducteurs, la blessure classique du padel",
+          how: "Une planche sur le côté, avec la jambe du dessus posée sur un banc : c'est l'intérieur de cette cuisse qui te tient.",
+          setup: "Un banc plat. Allonge-toi sur le côté à côté du banc, coude au sol sous l'épaule.",
+          steps: ["Pose l'intérieur du pied du dessus sur le banc (débutant : pose plutôt l'intérieur du genou, c'est beaucoup plus facile).", "La jambe du dessous reste au sol pour l'instant.", "Monte les hanches pour aligner épaules, hanches et pieds, et décolle la jambe du dessous : tu ne tiens plus que sur le coude et le pied posé sur le banc.", "Tiens le temps indiqué, redescends, puis change de côté."],
+          feel: "L'intérieur de la cuisse posée sur le banc, et le côté du ventre.",
+          cues: ["Les hanches ne tombent pas : corps droit comme une planche.", "Commence genou sur le banc ; passe au pied quand 20 s sont faciles."],
           video: yt("copenhagen plank") },
         { id: "farmer", name: "Marche du fermier une main", unit: "/ main", sets: same(3), reps: same("30 m"), rest: 60, kind: "load", inc: 2,
           how: "Haltère lourd dans une main, marche 30 m sans pencher le buste, change de main.",
@@ -618,10 +649,10 @@ const COUPS = ["Service", "Retour", "Volée", "Bandeja", "Víbora", "Smash", "Lo
 
 // Cycles pairs : variantes pour relancer la progression (les charges sont suivies à part)
 const VARIANTS = {
-  bulgare: { id: "fentearr", name: "Fente arrière haltères", how: "Debout, un haltère dans chaque main. Grand pas en arrière, descends jusqu'à ce que le genou arrière frôle le sol, puis pousse dans le talon avant pour revenir. Toute une jambe, puis l'autre.", cues: ["Buste légèrement penché.", "Le genou avant ne rentre pas.", "Charge = poids d'un haltère."], video: yt("fente arrière haltères") },
-  rdl: { id: "rdl1", name: "Soulevé de terre roumain une jambe", unit: "/ jambe", how: "Un haltère dans la main opposée à la jambe d'appui. Penche le buste en tendant la jambe libre derrière toi, dos plat, jusqu'à l'étirement de l'ischio. Remonte en poussant la hanche.", cues: ["Bassin bien horizontal.", "Charge = poids de l'haltère."], inc: 2, video: yt("single leg romanian deadlift dumbbell") },
+  bulgare: { id: "fentearr", name: "Fente arrière haltères", how: "Debout, un haltère dans chaque main. Grand pas en arrière, descends jusqu'à ce que le genou arrière frôle le sol, puis pousse dans le talon avant pour revenir. Toute une jambe, puis l'autre.", steps: ["Debout, pieds largeur de hanches, un haltère dans chaque main, bras le long du corps.", "Fais un grand pas en arrière avec la jambe gauche, sur la pointe du pied.", "Descends verticalement jusqu'à ce que le genou arrière frôle le sol : la cuisse avant est parallèle au sol.", "Pousse dans le talon du pied avant (droit) pour ramener la jambe arrière. Toutes les répétitions, puis change de jambe."], feel: "La cuisse et la fesse de la jambe avant.", cues: ["Buste légèrement penché.", "Le genou avant ne rentre pas.", "Charge = poids d'un haltère."], video: yt("fente arrière haltères") },
+  rdl: { id: "rdl1", name: "Soulevé de terre roumain une jambe", unit: "/ jambe", how: "Un haltère dans la main opposée à la jambe d'appui. Penche le buste en tendant la jambe libre derrière toi, dos plat, jusqu'à l'étirement de l'ischio. Remonte en poussant la hanche.", steps: ["Debout sur la jambe droite, genou très légèrement plié. Haltère dans la main gauche.", "Penche le buste vers l'avant en lançant la jambe gauche tendue derrière toi : buste et jambe arrière forment une ligne, comme une balançoire.", "Descends l'haltère le long de la jambe d'appui jusqu'à sentir l'étirement derrière la cuisse droite (souvent mi-tibia).", "Remonte en poussant la hanche vers l'avant. Tiens-toi à un support de l'autre main au début si tu vacilles."], feel: "L'arrière de la cuisse et la fesse de la jambe d'appui.", cues: ["Bassin bien horizontal.", "Charge = poids de l'haltère."], inc: 2, video: yt("single leg romanian deadlift dumbbell") },
   incline: { id: "inclinebarre", name: "Développé incliné barre", how: "Banc à 30°. Prise un peu plus large que les épaules, descends la barre en haut de la poitrine, pousse.", cues: ["Omoplates serrées.", "Un pareur si c'est lourd."], inc: 2.5 },
-  militaire: { id: "arnold", name: "Arnold press", how: "Assis, haltères devant le visage paumes vers toi. En poussant au-dessus de la tête, tourne les paumes vers l'avant. Redescends en sens inverse.", cues: ["Ne creuse pas le bas du dos."], video: yt("arnold press") },
+  militaire: { id: "arnold", name: "Arnold press", how: "Assis, haltères devant le visage paumes vers toi. En poussant au-dessus de la tête, tourne les paumes vers l'avant. Redescends en sens inverse.", steps: ["Assis sur un banc à dossier droit, un haltère dans chaque main.", "Départ : haltères devant ton visage, coudes pliés et serrés devant toi, paumes tournées vers toi (comme en haut d'un curl).", "Pousse vers le haut en écartant les coudes et en tournant les poignets : en haut, bras tendus, les paumes regardent devant.", "Redescends en faisant exactement l'inverse, jusqu'à la position de départ."], feel: "Tout le tour de l'épaule, surtout l'avant.", cues: ["Ne creuse pas le bas du dos."], video: yt("arnold press") },
   curl: { id: "curlincline", name: "Curl incliné haltères", how: "Assis sur un banc incliné à 45°, bras pendants, paumes vers l'avant. Monte les haltères sans avancer les coudes, redescends lentement jusqu'à bras tendus.", cues: ["Les coudes restent derrière le buste.", "Charge = poids d'un haltère."], video: yt("incline dumbbell curl") },
   triceps: { id: "tricepsnuque", name: "Extension triceps au-dessus de la tête (corde)", how: "Dos à la poulie, corde tenue derrière la tête, buste légèrement penché en avant. Tends les bras vers l'avant et le haut, coudes fixes, puis reviens lentement.", cues: ["Coudes serrés, pointés vers l'avant.", "Bon étirement en bas, sans forcer l'épaule."], video: yt("overhead cable tricep extension") },
   couche: { id: "couchehalt", name: "Développé couché haltères", how: "Allongé sur un banc plat, un haltère dans chaque main. Descends lentement jusqu'à sentir l'étirement des pecs, coudes à 45°, puis pousse en rapprochant les haltères en haut.", cues: ["Omoplates serrées.", "Charge = poids d'un haltère."], inc: 2, video: yt("développé couché haltères") },
@@ -633,28 +664,49 @@ const vx = ex => cycleNo() % 2 === 0 && VARIANTS[ex.id] ? { ...ex, ...VARIANTS[e
 const BLOCS = ["Base", "Force", "Puissance"];
 const ORDER = ["A", "B", "C"];
 
-/* ---- Semaines à 1, 2 ou 3 séances : mêmes exercices (mêmes ids, donc mêmes charges suivies) regroupés autrement ---- */
+/* ---- Semaines à 1, 2 ou 3 séances : un plan pensé pour chaque nombre de séances ----
+   Mêmes exercices (mêmes ids, donc mêmes charges suivies), regroupés autrement.
+   1 séance = full body · 2 séances = Force + Explosivité · 3 séances = A, B, C. */
 const exOf = id => ["A", "B", "C"].map(k => baseItems(k).find(e => e.id === id)).find(Boolean);
-// "curl:2" = même exercice, mais en 2 séries (semaines à 1 séance et séances express)
+// "curl:2" = même exercice, mais en 2 séries
 const exIn = t => { const [id, n] = t.split(":"); const ex = exOf(id); return n ? { ...ex, sets: same(+n) } : ex; };
 function combo(title, sub, letter, dur, ids, extra = {}) { return { title, sub, letter, dur, groups: [{ items: ids.map(exIn) }], ...extra }; }
-PROGRAM.X1 = combo("Séance 1", "Jambes + pecs + rotation", "1", "65-70 min", ["boxjump", "squat", "bulgare", "fentelat", "incline", "rotpoulie", "triceps", "mollets"],
-  { warning: "Semaine à 2 séances. Séance jambes : jamais la veille d'un match, garde 48 h.", intro: ["Semaine à 2 séances : la séance 1 et la séance 2 couvrent ensemble l'essentiel de A, B et C.", "Le cardio en intervalles saute : ton padel le remplace. Les pieds rapides et les appuis, fais-les en séance M à la maison."] });
-PROGRAM.X2 = combo("Séance 2", "Dos + appuis + chaîne arrière", "2", "65-70 min", ["splitstep", "bonds", "rdl", "tractions", "militaire", "laterales", "facepull", "curl", "copenhagen"],
-  { warning: "Semaine à 2 séances. Pas de sauts ni de sprints la veille d'un match." });
-PROGRAM.E = combo("L'essentiel", "Tout le corps en 1 séance", "E", "65 min", ["boxjump", "squat", "tractions", "incline", "rotpoulie", "curl:2", "triceps:2", "copenhagen"],
-  { warning: "Semaine à 1 séance : le minimum pour garder ta force et ta détente. Jamais la veille d'un match.", intro: ["Semaine chargée : cette séance garde l'essentiel. Si tu as 20 min un soir, ajoute une séance M à la maison."] });
-PROGRAM.EBC = combo("Express B+C", "Haut du corps + appuis", "⚡", "60-65 min", ["splitstep", "bonds", "rotpoulie", "tractions", "incline", "militaire", "curl:2", "triceps:2", "copenhagen"],
-  { warning: "Tu as fait la A et il ne te reste qu'une séance : celle-ci reprend l'essentiel de la B et de la C. Pas de sprints la veille d'un match." });
-PROGRAM.EAC = combo("Express A+C", "Jambes + appuis", "⚡", "55-60 min", ["boxjump", "squat", "bulgare", "splitstep", "bonds", "fentelat", "copenhagen"],
-  { warning: "Tu as fait la B et il ne te reste qu'une séance : celle-ci reprend l'essentiel de la A et de la C. Jamais la veille d'un match." });
-PROGRAM.EAB = combo("Express A+B", "Jambes + haut du corps", "⚡", "65 min", ["squat", "bulgare", "tractions", "incline", "rotpoulie", "militaire", "curl:2", "triceps:2", "pallof"],
-  { warning: "Tu as fait la C et il ne te reste qu'une séance : celle-ci reprend l'essentiel de la A et de la B. Jamais la veille d'un match." });
-const GYM = ["A", "B", "C", "X1", "X2", "E", "EBC", "EAC", "EAB"];
+PROGRAM.F = combo("Séance full body", "Full body : tout le corps", "F", "≈ 70 min", ["boxjump:3", "squat:3", "couche:3", "tractions:3", "fentelat:2", "incline:3", "mbrot:3", "curl:2", "triceps:2", "copenhagen:2"],
+  { warning: "Jambes lourdes : jamais la veille d'un match, garde 48 h.", intro: ["Semaine à 1 séance : un full body avec l'essentiel (détente, jambes, pecs, dos, rotation). Si tu as 20 min un soir, ajoute une séance M à la maison."] });
+PROGRAM.D1 = combo("Séance Force", "Force : jambes, pecs, dos, bras", "1", "≈ 70 min", ["squat", "couche", "tractions", "bulgare", "militaire:3", "ecarte:3", "curl", "triceps"],
+  { warning: "Jambes lourdes : jamais la veille d'un match, garde 48 h.", intro: ["Semaine à 2 séances : deux full body. Celle-ci, c'est la force (charges lourdes) ; l'autre, l'explosivité."] });
+PROGRAM.D2 = combo("Séance Explosivité", "Explosivité : sauts, rotation, pecs, dos", "2", "≈ 70 min", ["boxjump", "bonds", "mbrot", "rdl", "incline", "rowing:3", "dips:3", "laterales", "facepull", "copenhagen"],
+  { warning: "Pas de sauts la veille d'un match.", intro: ["Semaine à 2 séances : deux full body. Celle-ci, c'est l'explosivité ; l'autre, la force."] });
+PROGRAM.EBC = combo("Séance express B+C", "Haut du corps + appuis", "⚡", "≈ 70 min", ["bonds", "mbrot", "tractions", "incline", "dips:3", "rowing:3", "laterales:2", "facepull:2", "curl:2", "triceps:2", "copenhagen:2"],
+  { warning: "Pas de sauts la veille d'un match.", intro: ["Il ne te reste qu'une séance cette semaine : celle-ci reprend l'essentiel de la B et de la C."] });
+PROGRAM.EAC = combo("Séance express A+C", "Jambes + appuis", "⚡", "≈ 65 min", ["boxjump", "bonds", "slam", "squat", "bulgare", "rdl:3", "fentelat:2", "copenhagen", "mollets:2"],
+  { warning: "Jambes lourdes : jamais la veille d'un match, garde 48 h.", intro: ["Il ne te reste qu'une séance cette semaine : celle-ci reprend l'essentiel de la A et de la C."] });
+PROGRAM.EAB = combo("Séance express A+B", "Jambes + haut du corps", "⚡", "≈ 70 min", ["boxjump:3", "squat", "couche", "tractions", "bulgare:2", "incline:3", "mbrot:3", "curl:2", "triceps:2"],
+  { warning: "Jambes lourdes : jamais la veille d'un match, garde 48 h.", intro: ["Il ne te reste qu'une séance cette semaine : celle-ci reprend l'essentiel de la A et de la B."] });
+PROGRAM.BONUS = combo("Séance bonus", "Bonus : appuis, pecs, bras, gainage", "+", "≈ 50 min", ["bonds", "mbrot", "dips:3", "ecarte:3", "laterales:3", "facepull:3", "curl:3", "triceps:3", "copenhagen:2"],
+  { warning: "Pas de jambes lourdes : possible la veille d'un match, mais évite les bonds dans ce cas.", intro: ["Ta semaine prévue est déjà faite : cette séance en plus travaille les appuis, les pecs, les épaules et les bras, sans fatiguer tes jambes."] });
+const GYM = ["A", "B", "C", "F", "D1", "D2", "EBC", "EAC", "EAB", "BONUS", "X1", "X2", "E"]; // X1, X2, E : anciennes séances (historique)
 const isGym = k => GYM.includes(k) || /^S\d$/.test(k);
-const MODES = { 3: ["A", "B", "C"], 2: ["X1", "X2"], 1: ["E"] };
+const PLANS = { 3: ["A", "B", "C"], 2: ["D1", "D2"], 1: ["F"] };
+const OTHERS = ["A", "B", "C", "D1", "D2", "F", "BONUS"];
 const MODE_TXT = { 1: "1 séance", 2: "2 séances", 3: "3 séances" };
-const FITK = { X1: "A", E: "A", EAC: "A", EAB: "A", X2: "C", EBC: "C" }; // règles padel : comme A (jambes lourdes) ou comme C (sauts, sprints)
+const FITK = { F: "A", D1: "A", D2: "C", EAC: "A", EAB: "A", EBC: "C", BONUS: "B", X1: "A", E: "A", X2: "C" }; // règles padel : comme A (jambes lourdes), B (haut du corps) ou C (sauts)
+// Ce que chaque séance travaille : L = jambes lourdes, U = haut du corps, X = explosivité/appuis
+const FAM = { A: "L", B: "U", C: "X", D1: "LU", D2: "XU", F: "LUX", EBC: "UX", EAC: "LX", EAB: "LU", BONUS: "U", X1: "LU", X2: "XU", E: "LUX" };
+const famOf = k => (/^S\d$/.test(k) ? ({ A: "L", B: "U", C: "X" })[PROGRAM[k]?.spec?.type] || "U" : FAM[k] || "").split("");
+const ONE_LEFT = { L: "A", U: "B", X: "C", LU: "EAB", LX: "EAC", UX: "EBC", LUX: "F" };
+// Séances qui restent cette semaine, selon le nombre prévu et ce qui est déjà fait (même si tu as changé d'avis en route)
+function planKeys(mode, done) {
+  const plan = PLANS[mode], r = mode - done.length;
+  if (r <= 0) return [];
+  if (done.every(k => plan.includes(k))) return plan.filter(k => !done.includes(k));
+  const have = new Set(done.flatMap(famOf)), miss = ["L", "U", "X"].filter(f => !have.has(f));
+  if (!miss.length && done.length >= 2) return ["BONUS"];
+  if (r === 1 && miss.length) return [ONE_LEFT[miss.join("")]];
+  // sinon : d'abord ce qui manque, puis le reste du plan (en évitant d'enchaîner les jambes lourdes)
+  const score = k => FAM[k].split("").filter(f => miss.includes(f)).length * 10 - (FAM[k].includes("L") && have.has("L") ? 1 : 0);
+  return plan.filter(k => !done.includes(k)).map((k, i) => [k, score(k), i]).sort((x, y) => y[1] - x[1] || x[2] - y[2]).slice(0, r).map(x => x[0]).sort((x, y) => plan.indexOf(x) - plan.indexOf(y));
+}
 const letterOf = k => PROGRAM[k]?.letter || (/^S\d$/.test(k) ? k.slice(1) : k);
 const titleOf = k => PROGRAM[k]?.title || "Séance " + (/^S\d$/.test(k) ? k.slice(1) : k);
 const low = t => t.replace(/^Séance/, "séance");
@@ -664,144 +716,49 @@ function weekMode(mon = isoDate(mondayOf(new Date()))) {
   const prev = Object.keys(m).filter(k => k < mon).sort().pop();
   return prev ? m[prev] : 3;
 }
+const modeAsked = (mon = isoDate(mondayOf(new Date()))) => !!(S.settings?.weekMode || {})[mon];
 function weekLogs(mon) { const sun = plusDays(mon, 6); return S.logs.filter(l => isGym(l.session)).filter(l => { const d = isoDate(new Date(l.date)); return d >= mon && d <= sun; }).sort((a, b) => a.date.localeCompare(b.date)); }
-/* ---- Semaine adaptative, exercice par exercice ----
-   La semaine complète = tous les exercices de A, B et C. L'appli regarde ce qui est déjà validé cette semaine
-   (exercice par exercice, quelle que soit la séance), puis répartit TOUT ce qui reste dans les séances restantes.
-   Si ça dépasse la durée d'une séance normale, elle retire d'abord des séries aux exercices secondaires ;
-   elle ne retire un exercice qu'en dernier recours, en le disant. */
-const RANK = ["pieds", "splitstep", "boxjump", "bonds", "pompesexp", "rotpoulie", "squat", "swing", "bulgare", "rdl", "fentelat", "couche", "incline", "tractions", "dips", "militaire", "rowing", "ecarte", "laterales", "facepull", "curl", "triceps", "copenhagen", "farmer", "mollets", "pallof", "rotext", "pronosup", "cardio"];
-// 1 = indispensable, 2 = important, 3 = secondaire
-const PRIO = { boxjump: 1, squat: 1, bulgare: 2, rdl: 2, fentelat: 2, mollets: 3, pallof: 3, rotpoulie: 1, incline: 1, tractions: 1, militaire: 2, rowing: 2, ecarte: 2, dips: 3, laterales: 3, facepull: 3, curl: 3, triceps: 3, rotext: 2, pronosup: 2, pieds: 3, splitstep: 1, bonds: 2, pompesexp: 3, swing: 2, couche: 1, copenhagen: 1, farmer: 3, cardio: 3 };
-const HEAVY = ["squat", "bulgare", "rdl", "fentelat"], JUMPS = ["pieds", "splitstep", "boxjump", "bonds"];
-// semaine à 2 séances : ce que la séance « jambes » (A) et la séance « appuis » (C) récupèrent de la B, pour avoir pecs et dos dans les deux
-const PUSHB = ["tractions", "militaire", "ecarte"], PULLB = ["incline", "rowing"]; // les supersets restent par paire
+const weekGymLogs = () => weekLogs(isoDate(mondayOf(new Date()))).filter(l => l.cycleStart === S.settings.startDate);
+
+/* ---- Anciennes séances « calculées » (S1, S2…) : affichées telles qu'elles ont été faites ---- */
+const HEAVY = ["squat", "bulgare", "rdl", "fentelat"], JUMPS = ["pieds", "boxjump", "bonds"];
 const SUBST = { cardio: "Cardio en intervalles : ton padel le remplace cette semaine.", pieds: "Pieds rapides : fais-les en séance M à la maison." };
-const EXPLO = ["pieds", "splitstep", "boxjump", "bonds", "pompesexp", "rotpoulie"], CORE = ["copenhagen", "pallof", "rotext", "pronosup", "mollets"];
+const EXPLO = ["pieds", "boxjump", "bonds", "slam", "pompesexp", "mbrot"], CORE = ["copenhagen", "pallof", "rotext", "pronosup", "mollets"];
 const BASE_OF = Object.fromEntries(Object.entries(VARIANTS).map(([b, v]) => [v.id, b]));
 const HOME_OF = {}; ["A", "B", "C"].forEach(k => baseItems(k).forEach(e => { HOME_OF[e.id] = k; }));
-const WARM_MIN = 10;
-const WORK = { splitstep: 10, pieds: 20, boxjump: 20, pompesexp: 20, copenhagen: 50, farmer: 60, mollets: 60, rotext: 60, pronosup: 60 }; // secondes d'effort par série
 const isDyn = k => /^S\d$/.test(k);
-function exMin(ex, sets, bloc) {
-  if (ex.kind === "interval") { const m = String(ex.reps[bloc]).match(/(\d+)\s*s\s*\/\s*(\d+)/); return (sets * (m ? +m[1] + +m[2] : 35) + 60) / 60; }
-  return sets * (WORK[ex.id] ?? (/\/ (côté|jambe|bras|main)/.test(ex.unit || "") ? 75 : 40)) / 60 + sets * (ex.rest || 0) / 60;
-}
-const sessMin = (pairs, bloc) => { const list = pairs.map(p => p[0]).sort((x, y) => RANK.indexOf(x.id) - RANK.indexOf(y.id)); return WARM_MIN + pairs.reduce((s, [ex, n]) => s + exMin({ ...ex, rest: restOf(list, ex) }, n, bloc), 0); };
-const weekGymLogs = () => weekLogs(isoDate(mondayOf(new Date()))).filter(l => l.cycleStart === S.settings.startDate);
-function weekDoneEx(logs, wi) {
-  const done = new Set();
-  for (const l of logs) for (const [id, arr] of Object.entries(l.entries || {})) {
-    const b = BASE_OF[id] || id; if (!HOME_OF[b]) continue;
-    const ex = exOf(b), n = (arr || []).filter(s => s?.done).length;
-    if (n >= (ex.kind === "interval" ? 1 : Math.min(2, ex.sets[wi.bloc]))) done.add(b);
-  }
-  return done;
-}
-function trimBucket(b, budget, bloc) {
-  const items = [...new Set(b.ids)].sort((x, y) => RANK.indexOf(x) - RANK.indexOf(y)).map(id => { const ex = exOf(id); return { id, ex, sets: ex.sets[bloc], orig: ex.sets[bloc] }; });
-  const live = () => items.filter(i => !i.drop);
-  const total = () => sessMin(live().map(i => [i.ex, i.sets]), bloc);
-  const pr = i => PRIO[i.id] || 2;
-  const reduce = p => { const c = live().filter(i => pr(i) === p && (i.ex.kind === "interval" ? i.sets > Math.ceil(i.orig / 2) : i.sets > (p === 1 ? Math.max(2, i.orig - 1) : 2))).sort((a, b) => b.sets - a.sets)[0];
-    if (c) c.sets = c.ex.kind === "interval" ? Math.ceil(c.orig / 2) : c.sets - 1; return !!c; };
-  const drop = f => { const c = live().filter(f).sort((a, b) => exMin(b.ex, b.sets, bloc) - exMin(a.ex, a.sets, bloc))[0]; if (c) c.drop = true; return !!c; };
-  // ordre : séries en moins sur les secondaires, puis les importants, puis on retire ce qui a un remplaçant,
-  // puis une série de moins sur les indispensables, et seulement ensuite on retire des exercices
-  const steps = [() => reduce(3), () => reduce(2), () => drop(i => SUBST[i.id]), () => reduce(1), () => drop(i => pr(i) === 3), () => drop(i => pr(i) === 2)];
-  while (total() > budget + 0.5 && steps.some(s => s()));
-  const kept = live(), ids = kept.map(i => i.id), from = [...new Set(b.from)];
-  const pure = from.length === 1 && baseItems(from[0]).every(e => ids.includes(e.id) && !kept.find(i => i.id === e.id && i.sets < i.orig)) ? from[0] : null;
-  return { type: ids.some(id => ["squat", "bulgare", "fentelat"].includes(id)) ? "A" : ids.some(id => JUMPS.includes(id)) ? "C" : "B", pure,
-    items: kept.map(i => [i.id, i.sets < i.orig ? i.sets : null]), drop: items.filter(i => i.drop).map(i => i.id), min: Math.round(total() / 5) * 5 };
-}
-function buildWeek(mode, wi) {
-  const logs = weekGymLogs();
-  const doneKeys = [...new Set(logs.map(l => l.session))];
-  const n = mode - logs.length;
-  const doneEx = weekDoneEx(logs, wi);
-  const left = RANK.filter(id => HOME_OF[id] && !doneEx.has(id));
-  if (n <= 0 || !left.length) return { doneKeys, sessions: [], left };
-  const t = b => sessMin(b.ids.map(id => [exOf(id), exOf(id).sets[wi.bloc]]), wi.bloc);
-  let buckets = ["A", "B", "C"].map(L => ({ ids: left.filter(id => HOME_OF[id] === L), from: [L] })).filter(b => b.ids.length);
-  // petits restes (moins de 25 min) : rattachés à la séance la plus courte
-  for (;;) {
-    const small = buckets.length > 1 && buckets.filter(b => t(b) < 25).sort((a, b) => t(a) - t(b))[0]; if (!small) break;
-    buckets = buckets.filter(b => b !== small); const tg = buckets.slice().sort((a, b) => t(a) - t(b))[0]; tg.ids.push(...small.ids); tg.from.push(...small.from);
-  }
-  // plus de blocs que de séances : on fusionne
-  while (buckets.length > n) {
-    const bB = buckets.find(b => b.from.length === 1 && b.from[0] === "B");
-    if (bB && buckets.length === 3 && n === 2) {
-      // haut du corps réparti : la poussée avec les jambes, le tirage avec les appuis, le reste là où il y a de la place
-      const others = buckets.filter(b => b !== bB), legs = others.find(b => b.from.includes("A")) || others[0], other = others.find(b => b !== legs);
-      bB.ids.forEach(id => { if (PUSHB.includes(id)) legs.ids.push(id); else if (PULLB.includes(id)) other.ids.push(id); });
-      [...new Set(bB.ids.filter(id => exOf(id).ss).map(id => exOf(id).ss))].forEach(g => (t(legs) <= t(other) ? legs : other).ids.push(...bB.ids.filter(id => exOf(id).ss === g)));
-      bB.ids.filter(id => !PUSHB.includes(id) && !PULLB.includes(id) && !exOf(id).ss).forEach(id => (t(legs) <= t(other) ? legs : other).ids.push(id));
-      legs.from.push("B"); other.from.push("B"); buckets = [legs, other];
-    } else {
-      const s = buckets.slice().sort((a, b) => t(a) - t(b)); s[1].ids.push(...s[0].ids); s[1].from.push(...s[0].from); buckets = buckets.filter(b => b !== s[0]);
-    }
-  }
-  // équilibrage : le haut du corps et le gainage peuvent changer de séance pour éviter une séance courte et une très longue
-  const MOVABLE = id => !exOf(id).ss && !HEAVY.includes(id) && !JUMPS.includes(id) && !["pompesexp", "swing", "cardio"].includes(id);
-  for (let guard = 0; buckets.length > 1 && guard < 20; guard++) {
-    const s = buckets.slice().sort((a, b) => t(a) - t(b)), lo = s[0], hi = s[s.length - 1], gap = t(hi) - t(lo);
-    if (gap <= 15) break;
-    const one = id => exMin(exOf(id), exOf(id).sets[wi.bloc], wi.bloc);
-    const mv = hi.ids.filter(MOVABLE).filter(id => one(id) < gap).sort((a, b) => Math.abs(gap / 2 - one(a)) - Math.abs(gap / 2 - one(b)))[0];
-    if (!mv) break;
-    hi.ids = hi.ids.filter(id => id !== mv); lo.ids.push(mv); lo.from.push(HOME_OF[mv]);
-  }
-  // budget : la plus longue séance normale (A, B ou C) ; une séance qui regroupe plusieurs parties peut durer 10 min de plus
-  const ref = Math.max(...["A", "B", "C"].map(L => sessMin(baseItems(L).map(e => [e, e.sets[wi.bloc]]), wi.bloc)));
-  const budget = b => ref + (new Set(b.from).size > 1 ? 10 : 0);
-  const order = b => Math.min(...b.ids.map(id => "ABC".indexOf(HOME_OF[id])));
-  return { doneKeys, left, sessions: buckets.sort((a, b) => order(a) - order(b)).map(b => trimBucket(b, budget(b), wi.bloc)) };
-}
 function subOf(ids) {
   const has = a => a.some(id => ids.includes(id)), parts = [];
   if (has(HEAVY)) parts.push("jambes");
-  if (has(JUMPS)) parts.push(has(["splitstep", "bonds", "pieds"]) ? "appuis" : "explosivité");
+  if (has(JUMPS)) parts.push(has(["bonds", "pieds"]) ? "appuis" : "explosivité");
   if (has(["incline", "couche", "ecarte", "dips"])) parts.push("pecs"); else if (has(["militaire"])) parts.push("épaules");
   if (has(["tractions", "rowing"])) parts.push("dos");
   if (has(["curl", "triceps"])) parts.push("bras");
-  if (has(["rotpoulie"])) parts.push("rotation");
+  if (has(["mbrot"])) parts.push("rotation");
   const s = parts.join(" + ") || "gainage + prévention"; return s[0].toUpperCase() + s.slice(1);
 }
-const WARN = { A: "Jambes lourdes : jamais la veille d'un match, garde 48 h.", B: "Peut se faire la veille d'un match.", C: "Pas de sauts ni de sprints la veille d'un match." };
+const WARN = { A: "Jambes lourdes : jamais la veille d'un match, garde 48 h.", B: "Peut se faire la veille d'un match.", C: "Pas de sauts la veille d'un match." };
 function progFromSpec(key, sp) {
-  sp = { ...sp, items: sp.items.filter(([id]) => exOf(id)), drop: (sp.drop || []).filter(id => exOf(id)) }; // anciens exercices (ex. hip thrust) ignorés
+  sp = { ...sp, items: (sp.items || []).filter(([id]) => exOf(id)) }; // anciens exercices (hip thrust, sprint…) ignorés
   const items = sp.items.map(([id, n]) => { const ex = exOf(id); return n ? { ...ex, sets: same(n) } : ex; });
-  const ids = items.map(e => e.id);
-  const gname = id => EXPLO.includes(id) ? "Explosivité et vitesse" : CORE.includes(id) ? "Gainage et prévention" : id === "cardio" ? "Cardio façon padel" : "Force";
-  const names = ["Explosivité et vitesse", "Force", "Gainage et prévention", "Cardio façon padel"].filter(g => items.some(e => gname(e.id) === g));
+  const gname = id => EXPLO.includes(id) ? "Explosivité et appuis" : CORE.includes(id) ? "Gainage et prévention" : id === "cardio" ? "Cardio façon padel" : "Force";
+  const names = ["Explosivité et appuis", "Force", "Gainage et prévention", "Cardio façon padel"].filter(g => items.some(e => gname(e.id) === g));
   const groups = names.length > 1 ? names.map(g => ({ name: g, items: items.filter(e => gname(e.id) === g) })) : [{ items }];
-  const intro = [];
-  if (sp.mode === 2 && !sp.pure) intro.push("Semaine à 2 séances : tout le programme de la semaine (A, B et C) est réparti dans tes 2 séances, en tenant compte de ce que tu as déjà fait.");
-  if (sp.mode === 1 && !sp.pure) intro.push("Semaine à 1 séance : un peu de chaque partie du programme (A, B et C), avec en priorité les exercices clés.");
-  const cut = sp.items.filter(([, n]) => n).map(([id]) => exOf(id).name);
-  if (cut.length) intro.push(`Pour que tout rentre en ${sp.min} min environ, ces exercices ont une série de moins : ${cut.join(", ")}.`);
-  (sp.drop || []).filter(id => SUBST[id]).forEach(id => intro.push(SUBST[id]));
-  const out = (sp.drop || []).filter(id => !SUBST[id]).map(id => exOf(id).name);
-  if (out.length) intro.push(`Pas la place cette semaine : ${out.join(", ")}.`);
-  return { title: "Séance " + key.slice(1), letter: key.slice(1), sub: sp.pure ? PROGRAM[sp.pure].sub : subOf(ids), dur: sp.min ? `≈ ${sp.min} min` : "", spec: sp,
-    warning: WARN[sp.type], intro: intro.length ? intro : undefined, groups };
+  return { title: "Séance " + key.slice(1), letter: key.slice(1), sub: subOf(items.map(e => e.id)), dur: sp.min ? `≈ ${sp.min} min` : "", spec: sp, warning: WARN[sp.type], groups };
 }
 const WEEK = { doneKeys: [], keys: [] };
 function refreshWeek() {
   const wi = weekInfo(); if (!wi) return;
-  Object.keys(PROGRAM).filter(isDyn).forEach(k => { delete PROGRAM[k]; delete FITK[k]; });
-  const reg = (k, sp) => { PROGRAM[k] = progFromSpec(k, sp); FITK[k] = sp.type; };
-  const mode = weekMode();
-  const W = buildWeek(mode, wi);
-  // séances déjà faites : leur contenu est gardé dans l'historique (sinon on le retrouve à partir des exercices notés)
-  for (const l of weekGymLogs()) if (isDyn(l.session)) reg(l.session, l.spec || { type: "B", pure: null, drop: [], mode: 3, min: l.durationMin || 0,
-    items: [...new Set(Object.keys(l.entries || {}).map(id => BASE_OF[id] || id))].filter(id => HOME_OF[id]).map(id => [id, null]) });
-  const keys = []; let i = 1;
-  for (const sp of W.sessions) { while (W.doneKeys.includes("S" + i)) i++; const k = "S" + i++; keys.push(k); reg(k, { ...sp, mode }); }
-  if (S.current && isDyn(S.current.session) && S.current.spec) reg(S.current.session, S.current.spec);
-  WEEK.doneKeys = W.doneKeys; WEEK.keys = keys;
+  Object.keys(PROGRAM).filter(k => isDyn(k) || PROGRAM[k].legacy).forEach(k => { delete PROGRAM[k]; delete FITK[k]; });
+  const logs = weekGymLogs();
+  for (const l of logs) {
+    if (isDyn(l.session)) { const sp = l.spec || { type: "B", min: l.durationMin || 0, items: [...new Set(Object.keys(l.entries || {}).map(id => BASE_OF[id] || id))].filter(id => HOME_OF[id]).map(id => [id, null]) };
+      PROGRAM[l.session] = progFromSpec(l.session, sp); FITK[l.session] = sp.type || "B"; }
+    else if (!PROGRAM[l.session]) PROGRAM[l.session] = { title: "Séance " + l.session, sub: "Ancienne séance", letter: l.session, dur: "", legacy: true, groups: [{ items: [] }] };
+  }
+  if (S.current && isDyn(S.current.session) && S.current.spec && !PROGRAM[S.current.session]) PROGRAM[S.current.session] = progFromSpec(S.current.session, S.current.spec);
+  WEEK.doneKeys = [...new Set(logs.map(l => l.session))];
+  WEEK.keys = planKeys(weekMode(), WEEK.doneKeys);
 }
 function weekOrder() { return [...WEEK.doneKeys, ...WEEK.keys]; }
 async function setWeekMode(n) {
@@ -973,8 +930,8 @@ function ssOf(list, ex) {
 }
 const restOf = (list, ex) => { const s = ssOf(list, ex); return s ? (s.first ? 0 : ex.ssRest || ex.rest) : ex.rest; };
 // Tous les exercices possibles (base + variantes), pour l'historique
-const LEGACY = [{ id: "prevention", name: "Rotations externes + prono/supination", kind: "check" }, { id: "hipthrust", name: "Hip thrust barre", kind: "load", inc: 5 }]; // anciens exercices, pour l'historique
-function allItems(key) { const b = [...(/^S\d$/.test(key) ? ["A", "B", "C"].flatMap(baseItems) : PROGRAM[key] ? baseItems(key) : []), ...LEGACY]; return [...b, ...b.filter(e => VARIANTS[e.id]).map(e => ({ ...e, ...VARIANTS[e.id] }))]; }
+const LEGACY = [{ id: "prevention", name: "Rotations externes + prono/supination", kind: "check" }, { id: "hipthrust", name: "Hip thrust barre", kind: "load", inc: 5 }, { id: "splitstep", name: "Split-step + sprint 5 m", kind: "check" }, { id: "rotpoulie", name: "Rotation explosive à la poulie", kind: "load", inc: 1 }]; // anciens exercices, pour l'historique
+function allItems(key) { const b = [...(/^S\d$/.test(key) || !PROGRAM[key] || PROGRAM[key].legacy ? ["A", "B", "C"].flatMap(baseItems) : PROGRAM[key] ? baseItems(key) : []), ...LEGACY]; return [...b, ...b.filter(e => VARIANTS[e.id]).map(e => ({ ...e, ...VARIANTS[e.id] }))]; }
 
 const app = $("#app");
 function setTab(t) { document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === t)); }
@@ -1125,28 +1082,34 @@ function doneDayMap(m) { return Object.fromEntries(Object.entries(m)); }
 // Choisir librement sa séance du jour : la suite de la semaine s'adapte une fois qu'elle est faite
 function pickSession(wi, done) {
   const today = isoDate(new Date());
-  const groups = [["Ta semaine (calculée pour tout couvrir)", WEEK.keys], ["Séances classiques", ["A", "B", "C"]]].filter(g => g[1].length);
+  const groups = [["Ta semaine", WEEK.keys], ["Autres séances", OTHERS.filter(k => !WEEK.keys.includes(k))]].filter(g => g[1].length);
   const row = k => { const p = PROGRAM[k], f = sessionFit(k, today), d = done.has(k);
     return `<a class="sess" href="#seance-${k.toLowerCase()}" data-close style="padding:10px 12px"><div class="letter" style="width:44px;height:44px;font-size:24px">${letterOf(k)}</div><div><h3 style="font-size:17px">${p.sub}</h3><div class="small muted">${p.title} · ${p.dur}${!f.ok ? ` · <span style="color:var(--warn,#f0a35e)">à éviter : ${esc(f.why)}</span>` : ""}</div></div>${d ? `<span class="chip good">Faite</span>` : `<span class="arrow">›</span>`}</a>`; };
-  $("#sheet").innerHTML = `<h2>Quelle séance aujourd'hui ?</h2><p class="small muted" style="margin:0">Fais celle que tu veux : une fois enregistrée, la suite de ta semaine est recalculée exercice par exercice pour couvrir ce qui manque.</p>
+  $("#sheet").innerHTML = `<h2>Quelle séance aujourd'hui ?</h2><p class="small muted" style="margin:0">Fais celle que tu veux : une fois enregistrée, la suite de ta semaine s'adapte à ce que tu as déjà fait.</p>
     ${groups.map(([t, ks]) => `<div class="block-title" style="margin-top:6px">${t}</div><div class="stack" style="gap:8px">${ks.map(row).join("")}</div>`).join("")}
     <button class="btn ghost block" id="m-no" type="button">Fermer</button>`;
   $("#modal").classList.add("on");
   const close = () => $("#modal").classList.remove("on");
   $("#m-no").onclick = close; $("#modal").onclick = e => { if (e.target.id === "modal" || e.target.closest("[data-close]")) close(); };
 }
+const MODE_INFO = { 3: "A jambes + pecs · B haut du corps · C appuis + chaîne arrière.", 2: "Deux full body : Force, puis Explosivité.", 1: "Un full body avec l'essentiel." };
 function modeHtml(wi, P) {
-  const mode = weekMode();
+  const mode = weekMode(), asked = modeAsked() || WEEK.doneKeys.length > 0;
+  if (!asked) {
+    // Début de semaine : on demande combien de séances il pense faire
+    const card = n => `<button class="mq ${n === mode ? "on" : ""}" data-mode="${n}" type="button"><b class="num">${n}</b><span><b>${MODE_TXT[n]}</b><small>${MODE_INFO[n]}</small></span></button>`;
+    return `<div class="modebox ask"><div><b>Combien de séances tu penses faire cette semaine ?</b><div class="small muted">Le programme s'adapte. Tu pourras changer en cours de semaine.</div></div><div class="stack" style="gap:8px">${[1, 2, 3].map(card).join("")}</div></div>`;
+  }
   const seg = [1, 2, 3].map(n => `<button class="mseg ${n === mode ? "on" : ""}" data-mode="${n}" type="button">${n}</button>`).join("");
   let tip = "";
   if (P.unplaced.length && mode > 1) {
     // Est-ce qu'en passant à une séance de moins, tout rentre ?
-    const W = buildWeek(mode - 1, wi), fitk = {}, tk = W.sessions.map((sp, i) => { fitk["T" + i] = sp.type; return "T" + i; });
-    const P2 = planWeek({ ...wi, order: [...W.doneKeys, ...tk], fitk });
+    const tk = planKeys(mode - 1, WEEK.doneKeys);
+    const P2 = planWeek({ ...wi, order: [...WEEK.doneKeys, ...tk] });
     if (!P2.unplaced.length && tk.length) tip = `<div class="notice info small">Ton padel ne laisse pas la place pour ${MODE_TXT[mode]} cette semaine. <button class="btn sm" data-mode="${mode - 1}" type="button" style="margin-top:8px">Passer à ${MODE_TXT[mode - 1]}</button></div>`;
   }
-  const info = { 3: "Le programme complet en 3 séances.", 2: "Tout le programme (A, B et C) réparti en 2 séances.", 1: "Tout le programme ramené à l'essentiel en 1 séance." }[mode];
-  return `<div class="modebox"><div><b>Cette semaine</b><div class="small muted">${info} Les séances restantes sont recalculées exercice par exercice selon ce que tu as déjà fait.</div></div><div class="mseg-row" role="group" aria-label="Nombre de séances cette semaine">${seg}</div></div>${tip}`;
+  const changed = WEEK.doneKeys.some(k => !PLANS[mode].includes(k));
+  return `<div class="modebox"><div><b>Cette semaine : ${MODE_TXT[mode]}</b><div class="small muted">${MODE_INFO[mode]}${changed ? " Tu as changé en cours de route : la suite est adaptée à ce que tu as déjà fait." : " Tu changes d'avis ? Touche un autre chiffre, la suite s'adapte."}</div></div><div class="mseg-row" role="group" aria-label="Nombre de séances cette semaine">${seg}</div></div>${tip}`;
 }
 function padelWeekHtml(wi) {
   const P = planWeek(wi); const total = P.days.reduce((s, d) => s + padelOn(d).reduce((t, p) => t + (+p.dur || 0), 0), 0);
@@ -1192,7 +1155,7 @@ function renderHome() {
   const wi = weekInfo();
   const done = doneThisWeek(wi);
   const order = weekOrder(wi);
-  const PW = padelWeekHtml(wi), P = PW.P;
+  const PW = padelWeekHtml(wi), P = PW.P, asked = modeAsked() || WEEK.doneKeys.length > 0;
   const upcoming = Object.entries(P.plan).sort((a, b) => a[0].localeCompare(b[0]));
   const next = upcoming[0]?.[1] || order.find(k => !done.has(k));
   const nextDay = upcoming[0]?.[0];
@@ -1225,6 +1188,7 @@ function renderHome() {
       ${weekBar(wi)}
       ${chips.length ? `<div class="row wrap" style="margin-top:12px">${chips.join("")}</div>` : ""}
     </section>
+    ${asked ? "" : modeHtml(wi, P)}
     ${healthHtml()}
     ${PW.html}
     ${(() => { const today = padelOn(P.todayIso); const m = today.find(p => p.type === "match" || p.type === "tournoi");
@@ -1232,10 +1196,10 @@ function renderHome() {
     ${(() => { const t = matchToNote(); return t ? `<button class="notice info small" id="note-match" type="button" style="text-align:left;color:inherit;font:inherit;width:100%">📝 Note ton ${t.type === "tournoi" ? "tournoi" : "match"} ${t.date === P.todayIso ? "d'aujourd'hui" : frDate(t.date)} : ce qui a marché, ce qui a coincé (30 s) ›</button>` : ""; })()}
     ${gripNotice()}
     ${!weekWeight() ? `<a class="notice info small" href="#tests" style="display:block;text-decoration:none;color:inherit">⚖️ Pense à ta pesée de la semaine (prise de masse) ›</a>` : ""}
-    ${modeHtml(wi, P)}
-    <div class="row between"><h2>${headTxt}</h2><span class="small muted">${done.size}/${order.length} faites</span></div>
+    ${asked ? modeHtml(wi, P) : ""}
+    ${asked ? `<div class="row between"><h2>${headTxt}</h2><span class="small muted">${done.size}/${order.length} faites</span></div>
     ${cards}
-    <button class="btn ghost block" id="pick-sess" type="button">🔀 Choisir une autre séance</button>
+    <button class="btn ghost block" id="pick-sess" type="button">🔀 Choisir une autre séance</button>` : ""}
     ${(() => { const h = homeThisWeek(), m = PROGRAM.M; return `<a class="sess" href="#seance-m">
       <div class="letter">M</div>
       <div><h3>${m.sub}</h3><div class="small muted">${m.dur} · ${h}/${HOME_TARGET} cette semaine</div></div>
@@ -1247,7 +1211,7 @@ function renderHome() {
   </div>`;
   syncReminders(); bindHealth();
   app.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => setWeekMode(+b.dataset.mode));
-  $("#pick-sess").onclick = () => pickSession(wi, done);
+  const ps = $("#pick-sess"); if (ps) ps.onclick = () => pickSession(wi, done);
   $("#pad-add").onclick = () => padelSheet();
   $("#prematch").onclick = () => startGuided(PREMATCH, "Échauffé, bon match !");
   $("#postmatch").onclick = () => startGuided(POSTMATCH, "Récup terminée. Pense à noter ton match !");
