@@ -959,6 +959,19 @@ function planWeek(wi) {
 }
 function doneDayMap(m) { return Object.fromEntries(Object.entries(m)); }
 
+// Choisir librement sa séance du jour : la suite de la semaine s'adapte une fois qu'elle est faite
+function pickSession(wi, done) {
+  const today = isoDate(new Date());
+  const groups = [["Séances complètes", ["A", "B", "C"]], ["Semaine à 2 séances", ["X1", "X2"]], ["Séances express (l'essentiel de deux séances)", ["EAB", "EAC", "EBC"]], ["Semaine chargée", ["E"]]];
+  const row = k => { const p = PROGRAM[k], f = sessionFit(k, today), d = done.has(k);
+    return `<a class="sess" href="#seance-${k.toLowerCase()}" data-close style="padding:10px 12px"><div class="letter" style="width:44px;height:44px;font-size:24px">${letterOf(k)}</div><div><h3 style="font-size:17px">${p.sub}</h3><div class="small muted">${p.title} · ${p.dur}${!f.ok ? ` · <span style="color:var(--warn,#f0a35e)">à éviter : ${esc(f.why)}</span>` : ""}</div></div>${d ? `<span class="chip good">Faite</span>` : `<span class="arrow">›</span>`}</a>`; };
+  $("#sheet").innerHTML = `<h2>Quelle séance aujourd'hui ?</h2><p class="small muted" style="margin:0">Fais celle que tu veux : une fois enregistrée, la suite de ta semaine s'adapte pour couvrir ce qui manque.</p>
+    ${groups.map(([t, ks]) => `<div class="block-title" style="margin-top:6px">${t}</div><div class="stack" style="gap:8px">${ks.map(row).join("")}</div>`).join("")}
+    <button class="btn ghost block" id="m-no" type="button">Fermer</button>`;
+  $("#modal").classList.add("on");
+  const close = () => $("#modal").classList.remove("on");
+  $("#m-no").onclick = close; $("#modal").onclick = e => { if (e.target.id === "modal" || e.target.closest("[data-close]")) close(); };
+}
 function modeHtml(wi, P) {
   const mode = weekMode();
   const seg = [1, 2, 3].map(n => `<button class="mseg ${n === mode ? "on" : ""}" data-mode="${n}" type="button">${n}</button>`).join("");
@@ -1060,6 +1073,7 @@ function renderHome() {
     ${modeHtml(wi, P)}
     <div class="row between"><h2>${headTxt}</h2><span class="small muted">${done.size}/${order.length} faites</span></div>
     ${cards}
+    <button class="btn ghost block" id="pick-sess" type="button">🔀 Choisir une autre séance</button>
     ${(() => { const h = homeThisWeek(), m = PROGRAM.M; return `<a class="sess" href="#seance-m">
       <div class="letter">M</div>
       <div><h3>${m.sub}</h3><div class="small muted">${m.dur} · ${h}/${HOME_TARGET} cette semaine</div></div>
@@ -1071,6 +1085,7 @@ function renderHome() {
   </div>`;
   syncReminders(); bindHealth();
   app.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => setWeekMode(+b.dataset.mode));
+  $("#pick-sess").onclick = () => pickSession(wi, done);
   $("#pad-add").onclick = () => padelSheet();
   $("#prematch").onclick = () => startGuided(PREMATCH, "Échauffé, bon match !");
   $("#postmatch").onclick = () => startGuided(POSTMATCH, "Récup terminée. Pense à noter ton match !");
