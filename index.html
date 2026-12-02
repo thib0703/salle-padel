@@ -337,7 +337,7 @@ const WARMUP = [
 
 const PROGRAM = {
   A: {
-    title: "Séance A", sub: "Bas du corps + explosivité", day: "Lundi", dur: "60-70 min",
+    title: "Séance A", sub: "Jambes + pecs + explosivité", day: "Lundi", dur: "65-70 min",
     warning: "Jamais la veille d'un match : garde 48 h entre la séance A et un match.",
     groups: [{ items: [
       { id: "boxjump", name: "Box jump", sets: same(4), reps: same("3"), rest: 90, kind: "check",
@@ -357,11 +357,11 @@ const PROGRAM = {
         how: "Pied arrière sur un banc, un haltère dans chaque main. Descends jusqu'à cuisse avant parallèle, pousse dans le talon avant. Toute une jambe, puis l'autre.",
         cues: ["Buste légèrement penché pour charger les fessiers.", "Le genou avant ne rentre pas.", "Charge = poids d'un haltère."],
         video: yt("fente bulgare haltères") },
-      { id: "rdl", name: "Soulevé de terre roumain", sets: same(3), reps: ["10-12", "8-10", "8-10"], rest: 120, kind: "load", inc: 2.5,
-        why: "Ischios, chaîne arrière",
-        how: "Jambes presque tendues, pousse les fesses en arrière en faisant glisser la barre le long des cuisses, dos plat, jusqu'à l'étirement derrière les cuisses. Remonte en poussant les hanches.",
-        cues: ["Dos plat, jamais arrondi.", "La barre reste collée aux jambes."],
-        video: yt("soulevé de terre roumain") },
+      { id: "couche", name: "Développé couché", sets: same(4), reps: ["8-10", "6-8", "5-6"], rest: 120, kind: "load", inc: 2.5,
+        why: "Pectoraux en entier : ton exercice n°1 pour rattraper le retard",
+        how: "Allongé, yeux sous la barre, prise un peu plus large que les épaules. Descends la barre en 2 s jusqu'au bas des pectoraux, coudes à 45° du corps, puis pousse fort.",
+        cues: ["Omoplates serrées et basses, pieds ancrés au sol.", "La barre touche la poitrine, sans rebond.", "Pas de pareur ? Fais-le à la Smith machine ou aux haltères."],
+        video: yt("développé couché technique") },
       { id: "fentelat", name: "Fente latérale goblet", unit: "/ côté", sets: same(3), reps: same("6"), rest: 60, kind: "load", inc: 2,
         why: "Ton déplacement de défense",
         how: "Haltère contre la poitrine. Grand pas de côté, descends sur cette jambe, l'autre reste tendue. Pousse fort pour revenir au centre.",
@@ -380,7 +380,7 @@ const PROGRAM = {
     ] }]
   },
   B: {
-    title: "Séance B", sub: "Haut du corps + rotation + bras", day: "Mercredi", dur: "65-70 min",
+    title: "Séance B", sub: "Haut du corps complet + rotation + bras", day: "Mercredi", dur: "70-75 min",
     warning: "Peut se faire la veille d'un match.",
     groups: [{ items: [
       { id: "rotpoulie", name: "Rotation explosive à la poulie", unit: "/ côté", sets: same(4), reps: same("5"), rest: 60, kind: "load", inc: 1,
@@ -388,7 +388,7 @@ const PROGRAM = {
         how: "Poulie à hauteur de poitrine, charge légère à moyenne. De profil, tourne d'abord les hanches, puis les épaules, et tire la poignée d'un coup sec de l'autre côté, comme un coup droit. Retour lent.",
         cues: ["La force part des hanches.", "Aller explosif, retour en 2 s."],
         video: yt("cable rotation explosive") },
-      { id: "incline", name: "Développé incliné haltères", sets: same(4), reps: ["10-12", "8-10", "8-10"], rest: 120, kind: "load", inc: 2,
+      { id: "incline", name: "Développé incliné haltères", sets: same(3), reps: ["10-12", "8-10", "8-10"], rest: 120, kind: "load", inc: 2,
         why: "Haut des pectoraux",
         how: "Banc à 30°. Descends lentement jusqu'à la poitrine, coudes à 45° du corps, puis pousse.",
         cues: ["Omoplates serrées.", "Charge = poids d'un haltère."] },
@@ -396,19 +396,24 @@ const PROGRAM = {
         why: "Dos en V",
         how: "Prise un peu plus large que les épaules. Bras tendus en bas, menton au-dessus de la barre en haut. Plus de 10 propres ? Ajoute du lest.",
         cues: ["Amplitude complète.", "Pas d'élan avec les jambes.", "Champ « lest » vide = poids du corps."] },
+      { id: "ecarte", name: "Écarté à la poulie vis-à-vis", sets: same(3), reps: same("12-15"), rest: 60, kind: "load", inc: 1,
+        why: "Milieu et bas des pecs : le volume qui te manquait",
+        how: "Poulies réglées à hauteur d'épaules, une poignée dans chaque main, un pas en avant. Bras grands ouverts, coudes un peu fléchis, ramène les mains devant le bas de ta poitrine comme pour serrer un gros arbre, tiens 1 s, puis rouvre lentement en 2 s.",
+        cues: ["Les coudes gardent le même angle du début à la fin.", "Pense « serrer les pecs », pas « tirer avec les bras ».", "Charge = poids affiché d'un côté."],
+        video: yt("cable crossover technique") },
       { id: "militaire", name: "Développé militaire haltères assis", sets: same(3), reps: ["10-12", "8-10", "8-10"], rest: 90, kind: "load", inc: 2,
         why: "Épaules",
         how: "Assis dossier droit, haltères à hauteur d'épaules. Pousse au-dessus de la tête, redescends lentement.",
         cues: ["Ne creuse pas le bas du dos."] },
-      { id: "rowing", name: "Rowing haltère un bras", unit: "/ bras", sets: same(3), reps: same("10"), rest: 60, kind: "load", inc: 2,
+      { id: "rowing", name: "Rowing haltère un bras", unit: "/ bras", sets: same(4), reps: same("10"), rest: 60, kind: "load", inc: 2,
         why: "Dos, épaisseur",
         how: "Main et genou sur le banc, dos plat. Tire le coude vers la hanche, redescends lentement.",
         cues: ["Le buste ne tourne pas.", "Serre l'omoplate en haut."] },
-      { id: "laterales", name: "Élévations latérales", sets: same(4), reps: same("12-15"), rest: 45, kind: "load", inc: 1,
+      { id: "laterales", name: "Élévations latérales", sets: same(3), reps: same("12-15"), rest: 45, ss: "epaules", ssRest: 60, kind: "load", inc: 1,
         why: "Largeur d'épaules",
         how: "Haltères légers, coudes très légèrement fléchis. Monte les bras sur les côtés jusqu'à hauteur d'épaules, redescends lentement.",
         cues: ["Pas d'élan : léger et propre.", "Les coudes mènent le mouvement."] },
-      { id: "facepull", name: "Face pull à la poulie", sets: same(3), reps: same("15"), rest: 45, kind: "load", inc: 1,
+      { id: "facepull", name: "Face pull à la poulie", sets: same(3), reps: same("15"), rest: 45, ss: "epaules", ssRest: 60, kind: "load", inc: 1,
         why: "Arrière d'épaule, posture",
         how: "Corde à la poulie haute. Tire vers le visage en écartant les mains, coudes hauts.",
         cues: ["Léger, contraction en fin de mouvement."],
@@ -436,7 +441,7 @@ const PROGRAM = {
     ] }]
   },
   C: {
-    title: "Séance C", sub: "Vitesse, appuis, détente", day: "Vendredi", dur: "60 min",
+    title: "Séance C", sub: "Vitesse, appuis + chaîne arrière + pecs", day: "Vendredi", dur: "65 min",
     groups: [
       { name: "Bloc 1 · Vitesse et appuis", items: [
         { id: "pieds", name: "Pieds rapides sur une ligne", sets: same(3), reps: same("20 s"), rest: 40, kind: "check",
@@ -451,6 +456,7 @@ const PROGRAM = {
           bloc: ["Bonds courts, réception parfaite.", "Bonds plus longs.", "Bonds longs et réactifs."],
           video: yt("skater jumps lateral bounds") },
         { id: "pompesexp", name: "Pompes explosives", sets: same(3), reps: same("6"), rest: 60, kind: "check",
+          why: "Pecs explosifs : la poussée de ta bandeja et de ta volée",
           how: "Descente contrôlée, puis pousse le plus fort possible pour que les mains décollent. Trop dur ? Mains sur un banc.",
           cues: ["Corps gainé et aligné."] }
       ] },
@@ -459,13 +465,16 @@ const PROGRAM = {
           how: "La kettlebell passe entre les jambes (fesses en arrière, dos plat), puis un coup de hanches violent la monte à hauteur de poitrine. Les bras ne lancent pas.",
           cues: ["Charnière de hanches, pas un squat.", "Pas de kettlebell ? Haltère tenu par une extrémité."],
           video: yt("kettlebell swing technique") },
-        { id: "hipthrust", name: "Hip thrust barre", sets: same(4), reps: ["10-12", "8-10", "8-10"], rest: 90, kind: "load", inc: 5,
-          how: "Haut du dos sur un banc, barre sur les hanches avec une mousse. Monte le bassin jusqu'à l'alignement genoux-hanches-épaules, serre 1 s.",
-          cues: ["Menton rentré.", "Sinon : Smith machine ou machine hip thrust."],
-          video: yt("hip thrust barre technique") },
-        { id: "couche", name: "Développé couché", sets: same(3), reps: same("6-8"), rest: 120, kind: "load", inc: 2.5,
-          how: "Yeux sous la barre, prise un peu plus large que les épaules. Descente contrôlée au bas des pectoraux, pousse fort.",
-          cues: ["Omoplates serrées, pieds ancrés.", "Un pareur si c'est lourd."] },
+        { id: "rdl", name: "Soulevé de terre roumain", sets: same(3), reps: ["10-12", "8-10", "8-10"], rest: 120, kind: "load", inc: 2.5,
+          why: "Ischios, chaîne arrière : protège tes sprints",
+          how: "Jambes presque tendues, pousse les fesses en arrière en faisant glisser la barre le long des cuisses, dos plat, jusqu'à l'étirement derrière les cuisses. Remonte en poussant les hanches.",
+          cues: ["Dos plat, jamais arrondi.", "La barre reste collée aux jambes."],
+          video: yt("soulevé de terre roumain") },
+        { id: "dips", name: "Dips buste penché", sets: same(3), reps: same("8-12"), rest: 90, kind: "bw", inc: 2.5,
+          why: "Bas des pecs et triceps : ta puissance au smash",
+          how: "Aux barres parallèles, bras tendus. Penche le buste vers l'avant (environ 30°), coudes légèrement écartés, descends jusqu'à ce que les épaules arrivent à hauteur des coudes, puis pousse.",
+          cues: ["Buste penché = pecs ; buste droit = triceps.", "Trop dur ? Machine dips assistée, ou pieds sur un banc.", "Plus de 12 propres ? Ajoute du lest (ceinture ou haltère entre les pieds)."],
+          video: yt("dips pectoraux technique") },
         { id: "copenhagen", name: "Copenhagen plank", unit: "/ côté", sets: same(3), reps: same("20 s"), rest: 45, kind: "check",
           how: "Planche latérale sur l'avant-bras, pied du dessus posé sur un banc, corps aligné. Trop dur : genou sur le banc.",
           cues: ["Protège les adducteurs, la blessure classique du padel."],
@@ -615,6 +624,8 @@ const VARIANTS = {
   militaire: { id: "arnold", name: "Arnold press", how: "Assis, haltères devant le visage paumes vers toi. En poussant au-dessus de la tête, tourne les paumes vers l'avant. Redescends en sens inverse.", cues: ["Ne creuse pas le bas du dos."], video: yt("arnold press") },
   curl: { id: "curlincline", name: "Curl incliné haltères", how: "Assis sur un banc incliné à 45°, bras pendants, paumes vers l'avant. Monte les haltères sans avancer les coudes, redescends lentement jusqu'à bras tendus.", cues: ["Les coudes restent derrière le buste.", "Charge = poids d'un haltère."], video: yt("incline dumbbell curl") },
   triceps: { id: "tricepsnuque", name: "Extension triceps au-dessus de la tête (corde)", how: "Dos à la poulie, corde tenue derrière la tête, buste légèrement penché en avant. Tends les bras vers l'avant et le haut, coudes fixes, puis reviens lentement.", cues: ["Coudes serrés, pointés vers l'avant.", "Bon étirement en bas, sans forcer l'épaule."], video: yt("overhead cable tricep extension") },
+  couche: { id: "couchehalt", name: "Développé couché haltères", how: "Allongé sur un banc plat, un haltère dans chaque main. Descends lentement jusqu'à sentir l'étirement des pecs, coudes à 45°, puis pousse en rapprochant les haltères en haut.", cues: ["Omoplates serrées.", "Charge = poids d'un haltère."], inc: 2, video: yt("développé couché haltères") },
+  ecarte: { id: "pecdeck", name: "Pec deck (butterfly)", how: "Assis à la machine, dos collé au dossier, poignées à hauteur de poitrine. Ramène les bras devant toi en serrant les pecs, tiens 1 s, rouvre lentement.", cues: ["Coudes légèrement fléchis.", "Les épaules restent basses."], video: yt("pec deck technique") },
   rowing: { id: "rowpoulie", name: "Tirage horizontal poulie", how: "Assis à la poulie basse, dos droit. Tire la poignée vers le nombril en serrant les omoplates, retour lent bras tendus.", cues: ["Le buste ne bascule pas d'avant en arrière."], inc: 2.5 }
 };
 const cycleNo = () => S.settings?.cycle || 1;
@@ -659,11 +670,12 @@ function weekLogs(mon) { const sun = plusDays(mon, 6); return S.logs.filter(l =>
    (exercice par exercice, quelle que soit la séance), puis répartit TOUT ce qui reste dans les séances restantes.
    Si ça dépasse la durée d'une séance normale, elle retire d'abord des séries aux exercices secondaires ;
    elle ne retire un exercice qu'en dernier recours, en le disant. */
-const RANK = ["pieds", "splitstep", "boxjump", "bonds", "pompesexp", "rotpoulie", "squat", "swing", "hipthrust", "bulgare", "rdl", "fentelat", "incline", "couche", "tractions", "militaire", "rowing", "laterales", "facepull", "curl", "triceps", "copenhagen", "farmer", "mollets", "pallof", "rotext", "pronosup", "cardio"];
+const RANK = ["pieds", "splitstep", "boxjump", "bonds", "pompesexp", "rotpoulie", "squat", "swing", "bulgare", "rdl", "fentelat", "couche", "incline", "tractions", "dips", "militaire", "rowing", "ecarte", "laterales", "facepull", "curl", "triceps", "copenhagen", "farmer", "mollets", "pallof", "rotext", "pronosup", "cardio"];
 // 1 = indispensable, 2 = important, 3 = secondaire
-const PRIO = { boxjump: 1, squat: 1, bulgare: 2, rdl: 2, fentelat: 2, mollets: 3, pallof: 3, rotpoulie: 1, incline: 1, tractions: 1, militaire: 2, rowing: 2, laterales: 3, facepull: 3, curl: 3, triceps: 3, rotext: 2, pronosup: 2, pieds: 3, splitstep: 1, bonds: 2, pompesexp: 3, swing: 2, hipthrust: 2, couche: 2, copenhagen: 1, farmer: 3, cardio: 3 };
+const PRIO = { boxjump: 1, squat: 1, bulgare: 2, rdl: 2, fentelat: 2, mollets: 3, pallof: 3, rotpoulie: 1, incline: 1, tractions: 1, militaire: 2, rowing: 2, ecarte: 2, dips: 3, laterales: 3, facepull: 3, curl: 3, triceps: 3, rotext: 2, pronosup: 2, pieds: 3, splitstep: 1, bonds: 2, pompesexp: 3, swing: 2, couche: 1, copenhagen: 1, farmer: 3, cardio: 3 };
 const HEAVY = ["squat", "bulgare", "rdl", "fentelat"], JUMPS = ["pieds", "splitstep", "boxjump", "bonds"];
-const PUSHB = ["incline", "militaire"], PULLB = ["tractions", "rowing", "facepull"]; // curl + triceps restent ensemble (superset)
+// semaine à 2 séances : ce que la séance « jambes » (A) et la séance « appuis » (C) récupèrent de la B, pour avoir pecs et dos dans les deux
+const PUSHB = ["tractions", "militaire", "ecarte"], PULLB = ["incline", "rowing"]; // les supersets restent par paire
 const SUBST = { cardio: "Cardio en intervalles : ton padel le remplace cette semaine.", pieds: "Pieds rapides : fais-les en séance M à la maison." };
 const EXPLO = ["pieds", "splitstep", "boxjump", "bonds", "pompesexp", "rotpoulie"], CORE = ["copenhagen", "pallof", "rotext", "pronosup", "mollets"];
 const BASE_OF = Object.fromEntries(Object.entries(VARIANTS).map(([b, v]) => [v.id, b]));
@@ -700,7 +712,7 @@ function trimBucket(b, budget, bloc) {
   while (total() > budget + 0.5 && steps.some(s => s()));
   const kept = live(), ids = kept.map(i => i.id), from = [...new Set(b.from)];
   const pure = from.length === 1 && baseItems(from[0]).every(e => ids.includes(e.id) && !kept.find(i => i.id === e.id && i.sets < i.orig)) ? from[0] : null;
-  return { type: ids.some(id => HEAVY.includes(id)) ? "A" : ids.some(id => JUMPS.includes(id)) ? "C" : "B", pure,
+  return { type: ids.some(id => ["squat", "bulgare", "fentelat"].includes(id)) ? "A" : ids.some(id => JUMPS.includes(id)) ? "C" : "B", pure,
     items: kept.map(i => [i.id, i.sets < i.orig ? i.sets : null]), drop: items.filter(i => i.drop).map(i => i.id), min: Math.round(total() / 5) * 5 };
 }
 function buildWeek(mode, wi) {
@@ -724,7 +736,7 @@ function buildWeek(mode, wi) {
       // haut du corps réparti : la poussée avec les jambes, le tirage avec les appuis, le reste là où il y a de la place
       const others = buckets.filter(b => b !== bB), legs = others.find(b => b.from.includes("A")) || others[0], other = others.find(b => b !== legs);
       bB.ids.forEach(id => { if (PUSHB.includes(id)) legs.ids.push(id); else if (PULLB.includes(id)) other.ids.push(id); });
-      const arms = bB.ids.filter(id => exOf(id).ss); if (arms.length) (t(legs) <= t(other) ? legs : other).ids.push(...arms);
+      [...new Set(bB.ids.filter(id => exOf(id).ss).map(id => exOf(id).ss))].forEach(g => (t(legs) <= t(other) ? legs : other).ids.push(...bB.ids.filter(id => exOf(id).ss === g)));
       bB.ids.filter(id => !PUSHB.includes(id) && !PULLB.includes(id) && !exOf(id).ss).forEach(id => (t(legs) <= t(other) ? legs : other).ids.push(id));
       legs.from.push("B"); other.from.push("B"); buckets = [legs, other];
     } else {
@@ -732,7 +744,7 @@ function buildWeek(mode, wi) {
     }
   }
   // équilibrage : le haut du corps et le gainage peuvent changer de séance pour éviter une séance courte et une très longue
-  const MOVABLE = id => !exOf(id).ss && !HEAVY.includes(id) && !JUMPS.includes(id) && !["pompesexp", "swing", "hipthrust", "cardio"].includes(id);
+  const MOVABLE = id => !exOf(id).ss && !HEAVY.includes(id) && !JUMPS.includes(id) && !["pompesexp", "swing", "cardio"].includes(id);
   for (let guard = 0; buckets.length > 1 && guard < 20; guard++) {
     const s = buckets.slice().sort((a, b) => t(a) - t(b)), lo = s[0], hi = s[s.length - 1], gap = t(hi) - t(lo);
     if (gap <= 15) break;
@@ -751,7 +763,7 @@ function subOf(ids) {
   const has = a => a.some(id => ids.includes(id)), parts = [];
   if (has(HEAVY)) parts.push("jambes");
   if (has(JUMPS)) parts.push(has(["splitstep", "bonds", "pieds"]) ? "appuis" : "explosivité");
-  if (has(["incline", "couche", "militaire"])) parts.push("pecs/épaules");
+  if (has(["incline", "couche", "ecarte", "dips"])) parts.push("pecs"); else if (has(["militaire"])) parts.push("épaules");
   if (has(["tractions", "rowing"])) parts.push("dos");
   if (has(["curl", "triceps"])) parts.push("bras");
   if (has(["rotpoulie"])) parts.push("rotation");
@@ -759,6 +771,7 @@ function subOf(ids) {
 }
 const WARN = { A: "Jambes lourdes : jamais la veille d'un match, garde 48 h.", B: "Peut se faire la veille d'un match.", C: "Pas de sauts ni de sprints la veille d'un match." };
 function progFromSpec(key, sp) {
+  sp = { ...sp, items: sp.items.filter(([id]) => exOf(id)), drop: (sp.drop || []).filter(id => exOf(id)) }; // anciens exercices (ex. hip thrust) ignorés
   const items = sp.items.map(([id, n]) => { const ex = exOf(id); return n ? { ...ex, sets: same(n) } : ex; });
   const ids = items.map(e => e.id);
   const gname = id => EXPLO.includes(id) ? "Explosivité et vitesse" : CORE.includes(id) ? "Gainage et prévention" : id === "cardio" ? "Cardio façon padel" : "Force";
@@ -960,7 +973,7 @@ function ssOf(list, ex) {
 }
 const restOf = (list, ex) => { const s = ssOf(list, ex); return s ? (s.first ? 0 : ex.ssRest || ex.rest) : ex.rest; };
 // Tous les exercices possibles (base + variantes), pour l'historique
-const LEGACY = [{ id: "prevention", name: "Rotations externes + prono/supination", kind: "check" }]; // anciens exercices, pour l'historique
+const LEGACY = [{ id: "prevention", name: "Rotations externes + prono/supination", kind: "check" }, { id: "hipthrust", name: "Hip thrust barre", kind: "load", inc: 5 }]; // anciens exercices, pour l'historique
 function allItems(key) { const b = [...(/^S\d$/.test(key) ? ["A", "B", "C"].flatMap(baseItems) : PROGRAM[key] ? baseItems(key) : []), ...LEGACY]; return [...b, ...b.filter(e => VARIANTS[e.id]).map(e => ({ ...e, ...VARIANTS[e.id] }))]; }
 
 const app = $("#app");
@@ -1595,7 +1608,7 @@ function confirmSheet(title, text, okLabel, onOk) {
   $("#m-ok").onclick = async () => { close(); await onOk(); };
 }
 
-const TRACKED = [["squat", "Squat barre"], ["bulgare", "Fente bulgare"], ["rdl", "Soulevé de terre roumain"], ["incline", "Développé incliné"], ["tractions", "Tractions (lest)"], ["militaire", "Développé militaire"], ["rowing", "Rowing"], ["couche", "Développé couché"], ["hipthrust", "Hip thrust"], ["swing", "Kettlebell swing"], ["fentearr", "Fente arrière (cycle 2)"], ["rdl1", "SDT roumain une jambe (cycle 2)"], ["inclinebarre", "Incliné barre (cycle 2)"], ["arnold", "Arnold press (cycle 2)"], ["rowpoulie", "Tirage poulie (cycle 2)"]];
+const TRACKED = [["squat", "Squat barre"], ["bulgare", "Fente bulgare"], ["rdl", "Soulevé de terre roumain"], ["incline", "Développé incliné"], ["tractions", "Tractions (lest)"], ["militaire", "Développé militaire"], ["rowing", "Rowing"], ["couche", "Développé couché"], ["dips", "Dips (lest)"], ["ecarte", "Écarté poulie"], ["hipthrust", "Hip thrust (ancien)"], ["swing", "Kettlebell swing"], ["fentearr", "Fente arrière (cycle 2)"], ["rdl1", "SDT roumain une jambe (cycle 2)"], ["inclinebarre", "Incliné barre (cycle 2)"], ["arnold", "Arnold press (cycle 2)"], ["rowpoulie", "Tirage poulie (cycle 2)"], ["couchehalt", "Couché haltères (cycle 2)"], ["pecdeck", "Pec deck (cycle 2)"]];
 let chartEx = "squat";
 function renderHistory() {
   const logs = S.logs;
