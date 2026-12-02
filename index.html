@@ -69,6 +69,10 @@ h3 { font-size: 19px; }
 .sess { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; background: var(--court-2); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; text-decoration: none; color: inherit; }
 .sess.next { border-color: var(--ball); box-shadow: 0 0 0 1px var(--ball) inset; }
 .sess.skip { opacity: .55; }
+.modebox { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); }
+.mseg-row { display: flex; gap: 4px; background: var(--court-3); border-radius: 12px; padding: 3px; flex: 0 0 auto; }
+.mseg { width: 38px; height: 38px; border: 0; border-radius: 9px; background: transparent; color: inherit; font: inherit; font-weight: 700; font-size: 17px; }
+.mseg.on { background: var(--ball); color: var(--ball-ink); }
 .letter { width: 56px; height: 56px; border-radius: 12px; display: grid; place-items: center; font-family: var(--display); font-size: 34px; font-weight: 700; background: var(--court-3); }
 .sess.next .letter { background: var(--ball); color: var(--ball-ink); }
 .arrow { font-size: 22px; color: var(--muted); }
@@ -598,6 +602,64 @@ const cycleNo = () => S.settings?.cycle || 1;
 const vx = ex => cycleNo() % 2 === 0 && VARIANTS[ex.id] ? { ...ex, ...VARIANTS[ex.id] } : ex;
 const BLOCS = ["Base", "Force", "Puissance"];
 const ORDER = ["A", "B", "C"];
+
+/* ---- Semaines à 1, 2 ou 3 séances : mêmes exercices (mêmes ids, donc mêmes charges suivies) regroupés autrement ---- */
+const exOf = id => ["A", "B", "C"].map(k => baseItems(k).find(e => e.id === id)).find(Boolean);
+function combo(title, sub, letter, dur, ids, extra = {}) { return { title, sub, letter, dur, groups: [{ items: ids.map(exOf) }], ...extra }; }
+PROGRAM.X1 = combo("Séance 1", "Jambes + pecs + rotation", "1", "65-70 min", ["boxjump", "squat", "bulgare", "fentelat", "incline", "rotpoulie", "mollets"],
+  { warning: "Semaine à 2 séances. Séance jambes : jamais la veille d'un match, garde 48 h.", intro: ["Semaine à 2 séances : la séance 1 et la séance 2 couvrent ensemble l'essentiel de A, B et C.", "Le cardio en intervalles saute : ton padel le remplace. Les pieds rapides et les appuis, fais-les en séance M à la maison."] });
+PROGRAM.X2 = combo("Séance 2", "Dos + appuis + chaîne arrière", "2", "65-70 min", ["splitstep", "bonds", "rdl", "tractions", "militaire", "laterales", "facepull", "copenhagen"],
+  { warning: "Semaine à 2 séances. Pas de sauts ni de sprints la veille d'un match." });
+PROGRAM.E = combo("L'essentiel", "Tout le corps en 1 séance", "E", "60 min", ["boxjump", "squat", "tractions", "incline", "rotpoulie", "copenhagen"],
+  { warning: "Semaine à 1 séance : le minimum pour garder ta force et ta détente. Jamais la veille d'un match.", intro: ["Semaine chargée : cette séance garde l'essentiel. Si tu as 20 min un soir, ajoute une séance M à la maison."] });
+PROGRAM.EBC = combo("Express B+C", "Haut du corps + appuis", "⚡", "55-60 min", ["splitstep", "bonds", "rotpoulie", "tractions", "incline", "militaire", "copenhagen"],
+  { warning: "Tu as fait la A et il ne te reste qu'une séance : celle-ci reprend l'essentiel de la B et de la C. Pas de sprints la veille d'un match." });
+PROGRAM.EAC = combo("Express A+C", "Jambes + appuis", "⚡", "55-60 min", ["boxjump", "squat", "bulgare", "splitstep", "bonds", "fentelat", "copenhagen"],
+  { warning: "Tu as fait la B et il ne te reste qu'une séance : celle-ci reprend l'essentiel de la A et de la C. Jamais la veille d'un match." });
+PROGRAM.EAB = combo("Express A+B", "Jambes + haut du corps", "⚡", "60 min", ["squat", "bulgare", "tractions", "incline", "rotpoulie", "militaire", "pallof"],
+  { warning: "Tu as fait la C et il ne te reste qu'une séance : celle-ci reprend l'essentiel de la A et de la B. Jamais la veille d'un match." });
+const GYM = ["A", "B", "C", "X1", "X2", "E", "EBC", "EAC", "EAB"];
+const isGym = k => GYM.includes(k);
+const MODES = { 3: ["A", "B", "C"], 2: ["X1", "X2"], 1: ["E"] };
+const MODE_TXT = { 1: "1 séance", 2: "2 séances", 3: "3 séances" };
+// Part de A, B et C couverte par chaque séance (sert à choisir la suite quand on change d'avis en cours de semaine)
+const COVER = { A: { A: 1 }, B: { B: 1 }, C: { C: 1 }, X1: { A: .7, B: .4 }, X2: { A: .2, B: .5, C: .4 }, E: { A: .5, B: .5 }, EBC: { B: .5, C: .5 }, EAC: { A: .5, C: .5 }, EAB: { A: .5, B: .5 } };
+const FITK = { X1: "A", E: "A", EAC: "A", EAB: "A", X2: "C", EBC: "C" }; // règles padel : comme A (jambes lourdes) ou comme C (sauts, sprints)
+const letterOf = k => PROGRAM[k]?.letter || k;
+const titleOf = k => PROGRAM[k]?.title || "Séance " + k;
+const low = t => t.replace(/^Séance/, "séance");
+function weekMode(mon = isoDate(mondayOf(new Date()))) {
+  const m = S.settings?.weekMode || {};
+  if (m[mon]) return m[mon];
+  const prev = Object.keys(m).filter(k => k < mon).sort().pop();
+  return prev ? m[prev] : 3;
+}
+function weekLogs(mon) { const sun = plusDays(mon, 6); return S.logs.filter(l => isGym(l.session)).filter(l => { const d = isoDate(new Date(l.date)); return d >= mon && d <= sun; }).sort((a, b) => a.date.localeCompare(b.date)); }
+function orderFor(mode, done) {
+  const base = MODES[mode];
+  if (done.every(k => base.includes(k))) return base;
+  const n = Math.max(0, mode - done.length);
+  const cov = { A: 0, B: 0, C: 0 };
+  done.forEach(k => Object.entries(COVER[k] || {}).forEach(([p, v]) => { cov[p] += v; }));
+  const gain = (ks) => { const c = { ...cov }; let g = 0; ks.forEach(k => Object.entries(COVER[k]).forEach(([p, v]) => { const add = Math.max(0, Math.min(v, 1 - c[p])); g += add; c[p] += add; })); return g; };
+  const pool = ["EBC", "EAC", "EAB", "A", "B", "C", "X1", "X2", "E"].filter(k => !done.includes(k));
+  let best = [], bs = -1;
+  if (n === 1) pool.forEach(k => { const g = gain([k]); if (g > bs + 1e-9) { bs = g; best = [k]; } });
+  else if (n >= 2) pool.forEach((a, i) => pool.slice(i + 1).forEach(b => { const g = gain([a, b]) - (a.length > 1 || b.length > 1 ? .25 : 0); if (g > bs + 1e-9) { bs = g; best = [a, b]; } }));
+  const rank = k => ["A", "B", "C", "X1", "X2", "E", "EBC", "EAC", "EAB"].indexOf(k);
+  return [...done, ...best.sort((a, b) => rank(a) - rank(b))];
+}
+function weekOrder(wi) {
+  const mon = isoDate(mondayOf(new Date()));
+  const done = [...new Set(weekLogs(mon).filter(l => l.cycleStart === S.settings.startDate).map(l => l.session))];
+  return orderFor(weekMode(mon), done);
+}
+async function setWeekMode(n) {
+  const mon = isoDate(mondayOf(new Date()));
+  S.settings = { ...S.settings, weekMode: { ...(S.settings.weekMode || {}), [mon]: n } };
+  await Store.set("settings", S.settings).catch(() => toast("Sauvegarde impossible"));
+  route();
+}
 const TESTS = [
   ["jump", "Détente verticale", "cm · mesure vidéo ci-dessus"],
   ["agility", "Agilité 5-10-5", "s · chronométré"],
@@ -740,7 +802,7 @@ function lastFor(exId) {
 }
 function doneThisWeek(wi) {
   const set = new Set();
-  for (const l of S.logs) if (l.week === wi.week && l.cycleStart === S.settings.startDate && ORDER.includes(l.session)) set.add(l.session);
+  for (const l of S.logs) if (l.week === wi.week && l.cycleStart === S.settings.startDate && isGym(l.session)) set.add(l.session);
   return set;
 }
 const homeOn = iso => S.logs.some(l => l.session === "M" && isoDate(new Date(l.date)) === iso);
@@ -830,6 +892,7 @@ const plusDays = (iso, n) => isoDate(new Date(parseISO(iso).getTime() + n * DAY)
 
 // Ce qui est conseillé pour une séance un jour donné : { ok: false, why } si à éviter, { pen, why } sinon
 function sessionFit(k, iso) {
+  k = FITK[k] || k;
   const today = padelOn(iso), tom = padelOn(plusDays(iso, 1)), after = padelOn(plusDays(iso, 2)), yest = padelMin(plusDays(iso, -1));
   const loadToday = today.reduce((s, p) => s + LOAD(p), 0);
   const tomReal = tom.filter(p => !EASY(p)), tomEasy = tom.filter(EASY);
@@ -866,8 +929,9 @@ function planWeek(wi) {
   const mon = isoDate(mondayOf(new Date())), todayIso = isoDate(new Date());
   const days = Array.from({ length: 7 }, (_, i) => plusDays(mon, i));
   const done = doneThisWeek(wi);
-  const doneDay = {}; for (const l of S.logs) if (l.week === wi.week && l.cycleStart === S.settings.startDate && ORDER.includes(l.session)) doneDay[isoDate(new Date(l.date))] = l.session;
-  let todo = ORDER.filter(k => !done.has(k));
+  const doneDay = {}; for (const l of S.logs) if (l.week === wi.week && l.cycleStart === S.settings.startDate && isGym(l.session)) doneDay[isoDate(new Date(l.date))] = l.session;
+  const ORD = wi.order || weekOrder(wi);
+  let todo = ORD.filter(k => !done.has(k));
   const free = days.filter(d => d >= todayIso && !doneDay[d]);
   const fixed = {}; if (S.current && todo.includes(S.current.session)) { fixed[todayIso] = S.current.session; todo = todo.filter(k => k !== S.current.session); }
   const avail = free.filter(d => !fixed[d]);
@@ -880,8 +944,7 @@ function planWeek(wi) {
       if (all[plusDays(d, -1)]) s += 2; if (all[plusDays(d, 1)]) s += 2;
       s += (days.indexOf(d) - days.indexOf(todayIso)) * 0.05; // plutôt tôt que tard
     }
-    const seq = Object.entries(a).sort().map(e => e[1]).join("");
-    if (seq !== ORDER.filter(k => seq.includes(k)).join("")) s += 0.5;
+        const sq = Object.entries(a).sort().map(e => e[1]); if (sq.join() !== ORD.filter(k => sq.includes(k)).join()) s += 0.5;
     return s;
   }
   function rec(i, a, used) {
@@ -896,6 +959,20 @@ function planWeek(wi) {
 }
 function doneDayMap(m) { return Object.fromEntries(Object.entries(m)); }
 
+function modeHtml(wi, P) {
+  const mode = weekMode();
+  const seg = [1, 2, 3].map(n => `<button class="mseg ${n === mode ? "on" : ""}" data-mode="${n}" type="button">${n}</button>`).join("");
+  let tip = "";
+  if (P.unplaced.length && mode > 1) {
+    // Est-ce qu'en passant à une séance de moins, tout rentre ?
+    const done = [...new Set(weekLogs(isoDate(mondayOf(new Date()))).map(l => l.session))];
+    const ord = orderFor(mode - 1, done);
+    const P2 = planWeek({ ...wi, order: ord });
+    if (!P2.unplaced.length && ord.length > done.length) tip = `<div class="notice info small">Ton padel ne laisse pas la place pour ${MODE_TXT[mode]} cette semaine. <button class="btn sm" data-mode="${mode - 1}" type="button" style="margin-top:8px">Passer à ${MODE_TXT[mode - 1]}</button></div>`;
+  }
+  const info = { 3: "Séances A, B et C.", 2: "Séances 1 et 2 : l'essentiel de A, B et C en deux fois.", 1: "Une séance « L'essentiel » pour garder ta force et ta détente." }[mode];
+  return `<div class="modebox"><div><b>Cette semaine</b><div class="small muted">${info} Tu peux changer en cours de semaine : la suite s'adapte.</div></div><div class="mseg-row" role="group" aria-label="Nombre de séances cette semaine">${seg}</div></div>${tip}`;
+}
 function padelWeekHtml(wi) {
   const P = planWeek(wi); const total = P.days.reduce((s, d) => s + padelOn(d).reduce((t, p) => t + (+p.dur || 0), 0), 0);
   const cells = P.days.map((d, i) => {
@@ -903,14 +980,14 @@ function padelWeekHtml(wi) {
     return `<div class="pday ${isToday ? "today" : ""} ${past ? "past" : ""}">
       <div class="pd-h">${WD[i]}<b>${parseISO(d).getDate()}</b></div>
       ${pad.map(p => `<button class="pp ${HARD(p) ? "hard" : ""} ${EASY(p) ? "easy" : ""}" type="button" ${p.fromComp ? `onclick="location.hash='#competition'"` : `data-pad="${p.id}" data-occ="${d}"`}>${{ match: "Match", entrainement: "Entraîn.", cours: "Cours", tournoi: "Tournoi" }[p.type]}<small>${p.type === "tournoi" ? "" : durLabel(+p.dur) + (EASY(p) ? " · cool" : p.int === "intense" ? " · dur" : "")}</small></button>`).join("")}
-      ${gym ? `<a class="pg ${P.doneDay[d] ? "done" : ""}" href="#seance-${gym.toLowerCase()}">${gym}${P.doneDay[d] ? " ✓" : ""}</a>` : !pad.length && !past && !homeOn(d) ? `<span class="pr">repos</span>` : ""}
+      ${gym ? `<a class="pg ${P.doneDay[d] ? "done" : ""}" href="#seance-${gym.toLowerCase()}">${letterOf(gym)}${P.doneDay[d] ? " ✓" : ""}</a>` : !pad.length && !past && !homeOn(d) ? `<span class="pr">repos</span>` : ""}
       ${homeOn(d) ? `<a class="pg done" href="#historique">M ✓</a>` : ""}
     </div>`;
   }).join("");
-  const tip = P.unplaced.length ? `<div class="notice small">Pas de bon créneau cette semaine pour la séance ${P.unplaced.join(" et ")} avec ton padel prévu. Saute-la, ou fais-la en allégeant.</div>` : "";
+  const tip = P.unplaced.length ? `<div class="notice small">Pas de bon créneau cette semaine pour : ${P.unplaced.map(titleOf).join(" et ")}, avec ton padel prévu. Saute-la, ou fais-la en allégeant.</div>` : "";
   return { html: `<div class="row between"><h2>Ta semaine</h2><button class="btn sm" id="pad-add" type="button">+ Padel</button></div>
     <div class="pweek">${cells}</div>
-    <p class="small muted" style="margin:-4px 0 0">${total ? `${durLabel(total)} de padel prévues. ` : ""}Les lettres A, B, C sont les séances de salle placées en fonction de ton padel.${wi.padelWeek >= 180 ? " Tu fais beaucoup de padel : le cardio de la séance C est réduit." : ""}</p>${tip}`, P };
+    <p class="small muted" style="margin:-4px 0 0">${total ? `${durLabel(total)} de padel prévues. ` : ""}Les séances de salle sont placées en fonction de ton padel.${wi.padelWeek >= 180 ? " Tu fais beaucoup de padel : le cardio de la séance C est réduit." : ""}</p>${tip}`, P };
 }
 
 function padelSheet(p = {}, occ) {
@@ -939,7 +1016,7 @@ function padelSheet(p = {}, occ) {
 function renderHome() {
   const wi = weekInfo();
   const done = doneThisWeek(wi);
-  const order = ORDER;
+  const order = weekOrder(wi);
   const PW = padelWeekHtml(wi), P = PW.P;
   const upcoming = Object.entries(P.plan).sort((a, b) => a[0].localeCompare(b[0]));
   const next = upcoming[0]?.[1] || order.find(k => !done.has(k));
@@ -947,19 +1024,19 @@ function renderHome() {
   const LONG = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
   const when = d => d === plusDays(P.todayIso, 1) ? "demain" : LONG[(parseISO(d).getDay() + 6) % 7];
   const headTxt = S.current ? "Reprends ta séance"
-    : P.plan[P.todayIso] ? "Aujourd'hui : séance " + P.plan[P.todayIso]
-    : P.doneDay[P.todayIso] ? (nextDay ? `Séance ${P.doneDay[P.todayIso]} faite · ensuite ${next} ${when(nextDay)}` : `Séance ${P.doneDay[P.todayIso]} faite, semaine bouclée`)
-    : nextDay ? `Repos aujourd'hui · séance ${next} ${when(nextDay)}`
-    : done.size >= order.length ? "Semaine bouclée" : "Prochaine : séance " + next;
+    : P.plan[P.todayIso] ? "Aujourd'hui : " + low(titleOf(P.plan[P.todayIso]))
+    : P.doneDay[P.todayIso] ? (nextDay ? `${titleOf(P.doneDay[P.todayIso])} faite · ensuite ${low(titleOf(next))} ${when(nextDay)}` : `${titleOf(P.doneDay[P.todayIso])} faite, semaine bouclée`)
+    : nextDay ? `Repos aujourd'hui · ${low(titleOf(next))} ${when(nextDay)}`
+    : done.size >= order.length ? "Semaine bouclée" : "Prochaine : " + low(titleOf(next));
   const chips = [];
   if (wi.deload) chips.push(`<span class="chip warn">Semaine allégée · −40 % de séries</span>`);
   if (wi.tournament) chips.push(`<span class="chip warn">Semaine de tournoi</span>`);
   if (S.current) chips.push(`<span class="chip ball">Séance ${S.current.session} en cours</span>`);
-  const cards = ORDER.map(k => {
+  const cards = order.map(k => {
     const p = PROGRAM[k]; const isDone = done.has(k); const skip = false;
     const status = S.current?.session === k ? `<span class="chip ball">En cours</span>` : isDone ? `<span class="chip good">Faite</span>` : skip ? `<span class="chip">À sauter</span>` : `<span class="arrow">›</span>`;
     return `<a class="sess ${k === next && !S.current ? "next" : ""} ${skip ? "skip" : ""}" href="#seance-${k.toLowerCase()}">
-      <div class="letter">${k}</div>
+      <div class="letter">${letterOf(k)}</div>
       <div><h3>${p.sub}</h3><div class="small muted">${p.dur}</div></div>
       ${status}</a>`;
   }).join("");
@@ -980,6 +1057,7 @@ function renderHome() {
     ${(() => { const t = matchToNote(); return t ? `<button class="notice info small" id="note-match" type="button" style="text-align:left;color:inherit;font:inherit;width:100%">📝 Note ton ${t.type === "tournoi" ? "tournoi" : "match"} ${t.date === P.todayIso ? "d'aujourd'hui" : frDate(t.date)} : ce qui a marché, ce qui a coincé (30 s) ›</button>` : ""; })()}
     ${gripNotice()}
     ${!weekWeight() ? `<a class="notice info small" href="#tests" style="display:block;text-decoration:none;color:inherit">⚖️ Pense à ta pesée de la semaine (prise de masse) ›</a>` : ""}
+    ${modeHtml(wi, P)}
     <div class="row between"><h2>${headTxt}</h2><span class="small muted">${done.size}/${order.length} faites</span></div>
     ${cards}
     ${(() => { const h = homeThisWeek(), m = PROGRAM.M; return `<a class="sess" href="#seance-m">
@@ -987,11 +1065,12 @@ function renderHome() {
       <div><h3>${m.sub}</h3><div class="small muted">${m.dur} · ${h}/${HOME_TARGET} cette semaine</div></div>
       ${S.current?.session === "M" ? `<span class="chip ball">En cours</span>` : h >= HOME_TARGET ? `<span class="chip good">${h} faite${h > 1 ? "s" : ""}</span>` : `<span class="arrow">›</span>`}</a>`; })()}
     ${wi.deload ? `<div class="notice info small">Semaine allégée : mêmes exercices et mêmes charges, moins de séries. C'est aussi la semaine des tests.</div>` : ""}
-    <div class="toggle"><div><b>Semaine de tournoi</b><div class="small muted">Les 3 séances restent, avec une série de moins par exercice. La séance jambes est placée loin du tournoi.</div></div><button class="sw" id="tw" role="switch" aria-checked="${wi.tournament}" aria-label="Semaine de tournoi"></button></div>
+    <div class="toggle"><div><b>Semaine de tournoi</b><div class="small muted">Tes séances restent, avec une série de moins par exercice. La séance jambes est placée loin du tournoi.</div></div><button class="sw" id="tw" role="switch" aria-checked="${wi.tournament}" aria-label="Semaine de tournoi"></button></div>
     ${recent ? `<div class="stack" style="gap:6px"><h3>Dernières séances</h3>${recent}</div>` : ""}
     <p class="sync">${Store.mode === "db" ? "Synchronisé sur ton compte, sur tous tes appareils." : "Sauvegarde sur cet appareil uniquement."}</p>
   </div>`;
   syncReminders(); bindHealth();
+  app.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => setWeekMode(+b.dataset.mode));
   $("#pad-add").onclick = () => padelSheet();
   $("#prematch").onclick = () => startGuided(PREMATCH, "Échauffé, bon match !");
   $("#postmatch").onclick = () => startGuided(POSTMATCH, "Récup terminée. Pense à noter ton match !");
@@ -1312,7 +1391,7 @@ function finishSession(key) {
   const wi = weekInfo();
   const items = sessItems(key);
   const missing = items.filter(ex => (c.entries[ex.id] || []).filter(s => s?.done).length < presc(ex, wi).sets).length;
-  confirmSheet("Terminer la séance " + key + " ?", missing ? `${missing} exercice${missing > 1 ? "s" : ""} pas complètement validé${missing > 1 ? "s" : ""}. Elle sera quand même enregistrée.` : "Tout est validé. Bien joué.", "Enregistrer", async () => {
+  confirmSheet("Terminer : " + low(titleOf(key)) + " ?", missing ? `${missing} exercice${missing > 1 ? "s" : ""} pas complètement validé${missing > 1 ? "s" : ""}. Elle sera quand même enregistrée.` : "Tout est validé. Bien joué.", "Enregistrer", async () => {
     const clean = {};
     for (const [k, arr] of Object.entries(c.entries)) clean[k] = (arr || []).map(s => ({ kg: s?.kg ?? null, reps: s?.reps ?? null, done: !!s?.done }));
     const log = { session: key, date: new Date().toISOString(), week: wi.week, bloc: wi.bloc + 1, deload: wi.deload, tournament: wi.tournament,
@@ -1321,7 +1400,7 @@ function finishSession(key) {
       const id = await Store.addLog(log);
       S.logs.unshift({ ...log, _id: id }); S.current = null; stopTimer(); stopReact();
       await Store.set("current", null).catch(() => {});
-      toast("Séance " + key + " enregistrée"); location.hash = "#accueil";
+      toast(titleOf(key) + " enregistrée"); location.hash = "#accueil";
     } catch (e) { toast("Enregistrement impossible, réessaie"); }
   });
 }
@@ -1345,7 +1424,7 @@ function renderHistory() {
       const detail = ex.kind === "load" || ex.kind === "bw" ? e.map(s => (s.kg != null ? fmt(s.kg) : "–") + (ex.noReps ? "" : "×" + (s.reps ?? "–"))).join("  ") : e.length + " série" + (e.length > 1 ? "s" : "");
       return `<div class="l"><span>${esc(ex.name)}</span><span class="num">${detail}</span></div>`;
     }).join("");
-    return `<details class="log"><summary><span class="letter">${l.session}</span><div><b>${frDate(l.date)}</b><div class="small muted">${l.session === "M" ? "Maison" : "Semaine " + l.week + " · Bloc " + l.bloc}${l.deload ? " · allégée" : ""}${l.form ? " · forme " + l.form + "/5" : ""}</div></div><span class="small muted">${l.durationMin || "–"} min</span></summary>
+    return `<details class="log"><summary><span class="letter">${letterOf(l.session)}</span><div><b>${frDate(l.date)}</b><div class="small muted">${l.session === "M" ? "Maison" : "Semaine " + l.week + " · Bloc " + l.bloc}${l.deload ? " · allégée" : ""}${l.form ? " · forme " + l.form + "/5" : ""}</div></div><span class="small muted">${l.durationMin || "–"} min</span></summary>
       <div class="log-body">${lines || "<span class='muted'>Rien de validé.</span>"}<button class="btn danger sm" data-del="${l._id}" type="button" style="align-self:flex-start;margin-top:8px">Supprimer cette séance</button></div></details>`;
   }).join("");
   app.innerHTML = `
@@ -1557,7 +1636,7 @@ function buildReminders() {
   const add = (id, t, title, body, url = "./") => { if (t > now && t < now + 9 * DAY) out.push({ id, at: t, title, body, url }); };
   // Séances de salle prévues cette semaine : la veille à 20 h
   try { const wi = weekInfo(); if (wi && !wi.over) { const P = planWeek(wi);
-    for (const [d, k] of Object.entries(P.plan)) if (d > today) add(`gym-${d}-${k}`, at(plusDays(d, -1), "20:00"), `Demain : séance ${k}`, `${SESS_TXT[k][0].toUpperCase() + SESS_TXT[k].slice(1)}. Prépare ton sac !`, `./#seance-${k.toLowerCase()}`);
+    for (const [d, k] of Object.entries(P.plan)) if (d > today) add(`gym-${d}-${k}`, at(plusDays(d, -1), "20:00"), `Demain : ${titleOf(k).replace(/^S/, "s")}`, `${PROGRAM[k].sub}. Prépare ton sac !`, `./#seance-${k.toLowerCase()}`);
   } } catch (e) {}
   // Padel : avant-match, veille de tournoi, journal
   for (let i = -1; i <= 8; i++) {
@@ -1652,7 +1731,7 @@ const H = () => ({ ...HDEF, ...(S.health || {}) });
 function saveHealth() { return Store.set("health", S.health).catch(() => toast("Sauvegarde impossible")); }
 // Jours de salle (faits ou prévus cette semaine), calculés une fois
 function gymDaySet() {
-  const set = new Set(S.logs.filter(l => ORDER.includes(l.session)).map(l => isoDate(new Date(l.date))));
+  const set = new Set(S.logs.filter(l => isGym(l.session)).map(l => isoDate(new Date(l.date))));
   try { const wi = weekInfo(); if (wi && !wi.over) Object.keys(planWeek(wi).plan).forEach(d => set.add(d)); } catch (e) {}
   return set;
 }
@@ -1941,9 +2020,9 @@ function bindHealthSettings() {
 let bilanMonth = null;
 function weekComplete(monIso) {
   const sun = plusDays(monIso, 6);
-  const done = new Set(S.logs.filter(l => ORDER.includes(l.session)).filter(l => { const d = isoDate(new Date(l.date)); return d >= monIso && d <= sun; }).map(l => l.session));
+  const done = new Set(weekLogs(monIso).map(l => l.session));
   const tour = (S.comp?.results || []).concat(S.comp?.upcoming || []).some(t => t.date >= monIso && t.date <= sun);
-  return ORDER.every(k => done.has(k));
+  return done.size >= weekMode(monIso);
 }
 function streak() {
   let mon = plusDays(isoDate(mondayOf(new Date())), -7), n = 0;
@@ -1957,7 +2036,7 @@ function renderBilan() {
   const first = `${ym}-01`, last = isoDate(new Date(y, m, 0, 12)), today = isoDate(now);
   const inM = d => d >= first && d <= last;
   const logs = S.logs.filter(l => inM(isoDate(new Date(l.date))));
-  const gym = logs.filter(l => ORDER.includes(l.session)).length, home = logs.filter(l => l.session === "M").length;
+  const gym = logs.filter(l => isGym(l.session)).length, home = logs.filter(l => l.session === "M").length;
   // séances prévues : 3 par semaine (2 en semaine de tournoi), semaines commencées dans le mois jusqu'à aujourd'hui
   let planned = 0, full = 0, weeks = 0;
   // on ne compte qu'à partir du début du programme
@@ -1966,7 +2045,7 @@ function renderBilan() {
   for (let d = isoDate(mondayOf(parseISO(first))); d <= last && d <= today; d = plusDays(d, 7)) {
     if (plusDays(d, 6) < first || d < progMon) continue;
     const sun = plusDays(d, 6), tour = (S.comp?.results || []).concat(S.comp?.upcoming || []).some(t => t.date >= d && t.date <= sun);
-    planned += 3; if (sun < today) { weeks++; if (weekComplete(d)) full++; }
+    planned += weekMode(d); if (sun < today) { weeks++; if (weekComplete(d)) full++; }
   }
   const pct = planned ? Math.round(gym / planned * 100) : 0;
   // records : meilleure charge du mois > meilleure charge avant le mois
@@ -2474,7 +2553,7 @@ const STATS = [
   ["MOB", "Mobilité", () => testVals("spider"), v => lerpPts(v, [[15, 99], [17, 90], [19, 80], [22, 66], [26, 50], [30, 40]]), "spider drill (s)"],
   ["PUI", "Puissance", () => { const w = bodyWeight(); return w ? testVals("squat5").map(k => k / w) : []; }, v => lerpPts(v, [[.6, 40], [.8, 50], [1, 60], [1.3, 72], [1.6, 84], [2, 95], [2.2, 99]]), "squat × 5 rapporté à ton poids"],
   ["RÉF", "Réflexes", () => (S.extras?.reflex || []).filter(r => r.mode === "simple").map(r => r.avg).reverse(), v => lerpPts(v, [[200, 99], [225, 92], [250, 82], [280, 72], [320, 60], [380, 45], [450, 40]]), "test de réflexes, mode simple (ms)"],
-  ["RÉG", "Régularité", () => { const from = Date.now() - 28 * DAY; const n = S.logs.filter(l => Date.parse(l.date) >= from).reduce((s, l) => s + (ORDER.includes(l.session) ? 1 : l.session === "M" ? .5 : 0), 0); return [n]; }, v => lerpPts(v, [[0, 40], [4, 60], [8, 78], [12, 92], [14, 99]]), "séances des 4 dernières semaines"]
+  ["RÉG", "Régularité", () => { const from = Date.now() - 28 * DAY; const n = S.logs.filter(l => Date.parse(l.date) >= from).reduce((s, l) => s + (isGym(l.session) ? 1 : l.session === "M" ? .5 : 0), 0); return [n]; }, v => lerpPts(v, [[0, 40], [4, 60], [8, 78], [12, 92], [14, 99]]), "séances des 4 dernières semaines"]
 ];
 function cardStats() {
   return STATS.map(([k, label, get, map, how]) => { const vals = get(); const v = vals.length ? Math.round(map(vals[vals.length - 1])) : null; const p = vals.length > 1 ? Math.round(map(vals[vals.length - 2])) : null; return { k, label, v, d: v != null && p != null ? v - p : 0, how }; });
