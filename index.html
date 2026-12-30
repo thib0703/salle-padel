@@ -305,6 +305,24 @@ label.fld { min-width: 0; display: flex; flex-direction: column; gap: 6px; font-
 .goal:first-of-type { border-top: 0; }
 .goal .box { width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid var(--line); display: grid; place-items: center; color: transparent; font-weight: 700; }
 .goal.on .box { background: var(--good); border-color: var(--good); color: #062A1B; }
+/* Sac & ravito */
+.rvi { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); }
+.rvi:first-child, .rvd:first-child, .rvt:first-child { border-top: 0; }
+.rvi .goal { border-top: 0; }
+.rvd { display: grid; grid-template-columns: 1fr 46px 76px 46px; gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.rvd .btn { padding: 0; height: 46px; font-size: 22px; }
+.rvq { font-family: var(--display); font-size: 24px; text-align: center; white-space: nowrap; }
+.rvq small { font-family: var(--body); font-size: 13px; color: var(--muted); font-weight: 500; }
+.rvx { background: none; border: 0; padding: 8px 0; color: var(--ball); font-size: 14px; font-weight: 600; }
+.rvj { position: relative; height: 10px; border-radius: 5px; background: var(--court-3); margin: 10px 0 8px; }
+.rvj span { position: absolute; top: 0; bottom: 0; background: rgba(79,211,154,.35); border-radius: 5px; }
+.rvj i { position: absolute; top: -4px; width: 6px; height: 18px; border-radius: 3px; transform: translateX(-3px); }
+.rvt { display: grid; grid-template-columns: 58px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.rvt > b { font-family: var(--display); font-size: 20px; color: var(--ball); line-height: 1.15; }
+.rvn .rvt { grid-template-columns: 1fr; } .rvn .rvt > b { display: none; }
+.rvr summary { list-style: none; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 13px 14px; cursor: pointer; }
+.rvr summary::-webkit-details-marker { display: none; }
+.rvr summary > span:last-child { color: var(--ball); font-size: 20px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -351,6 +369,7 @@ label.fld { min-width: 0; display: flex; flex-direction: column; gap: 6px; font-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="ecole.js"></script>
+<script src="ravito.js"></script>
 <script>
 "use strict";
 const yt = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
@@ -830,7 +849,7 @@ const FB_CONFIG = {
   appId: "1:564623606130:web:463f4d42b7e3748f2a5deb"
 };
 const VAPID_KEY = "BFakDRVHscjbCVzMvzc2N-p96sATx-RXyKwPLaAnA8uVzqfLS5e4jKVsFJDto_JNuZhhhdU85V2hi0QSICbxJK0";
-const SYNC_KEYS = ["settings", "current", "tests", "padel", "comp", "weights", "journal", "extras", "health", "ecole"];
+const SYNC_KEYS = ["settings", "current", "tests", "padel", "comp", "weights", "journal", "extras", "health", "ecole", "ravito"];
 // Synchro Firebase (projet « les-mimichats », même compte que l'appli de couple).
 // Firestore refuse les tableaux imbriqués : chaque valeur est stockée en texte JSON.
 // localStorage reste toujours à jour : l'appli marche hors ligne et sans compte.
@@ -1004,6 +1023,7 @@ function route() {
   if (h === "competition") { setTab(h); return renderComp(); }
   if (h === "reglages") { setTab("accueil"); return renderSettings(); }
   if (h === "ecole") { setTab(h); return renderEcole(); }
+  if (h === "ravito" || h.startsWith("ravito-")) { setTab("accueil"); return renderRavito(h.slice(7)); }
   if (h.startsWith("lecon-")) { setTab("ecole"); return renderLesson(h.slice(6)); }
   setTab("accueil"); renderHome();
 }
@@ -1250,6 +1270,7 @@ function renderHome() {
     ${(() => { const today = padelOn(P.todayIso); const m = today.find(p => p.type === "match" || p.type === "tournoi");
       return `<div class="row"><button class="btn ${m ? "primary" : "ghost"}" id="prematch" type="button" style="flex:1">🔥 Avant-match<small style="display:block;font-weight:500;font-size:12px">8 min</small></button><button class="btn ghost" id="postmatch" type="button" style="flex:1">🧘 Récup après<small style="display:block;font-weight:500;font-size:12px">8 min</small></button></div>`; })()}
     ${(() => { const t = matchToNote(); return t ? `<button class="notice info small" id="note-match" type="button" style="text-align:left;color:inherit;font:inherit;width:100%">📝 Note ton ${t.type === "tournoi" ? "tournoi" : "match"} ${t.date === P.todayIso ? "d'aujourd'hui" : frDate(t.date)} : ce qui a marché, ce qui a coincé (30 s) ›</button>` : ""; })()}
+    ${ravitoTeaser()}
     ${lessonTeaser()}
     ${gripNotice()}
     ${!weekWeight() ? `<a class="notice info small" href="#tests" style="display:block;text-decoration:none;color:inherit">⚖️ Pense à ta pesée de la semaine ›</a>` : ""}
@@ -2025,7 +2046,7 @@ function buildReminders() {
     const d = plusDays(today, i);
     for (const p of padelOn(d)) {
       if (p.type !== "match" && p.type !== "tournoi") continue;
-      if (p.type === "tournoi") add(`tour-${d}`, at(plusDays(d, -1), "20:00"), "Tournoi demain 🏆", "Bois bien et couche-toi tôt.", "./#competition");
+      if (p.type === "tournoi") add(`tour-${d}`, at(plusDays(d, -1), "20:00"), "Tournoi demain 🏆", sacRappel(d), "./#ravito-sac");
       const start = p.time ? at(d, p.time) : at(d, p.type === "tournoi" ? "08:00" : "18:00");
       if (p.time) add(`pre-${d}-${p.id}`, start - 75 * 60000, `${p.type === "tournoi" ? "Tournoi" : "Match"} à ${p.time.replace(":", "h")}`, "En arrivant, lance l'échauffement avant-match (8 min).", "./#accueil");
       if (!(S.journal || []).some(j => j.date === d)) {
@@ -2629,6 +2650,8 @@ function renderComp() {
       <div><h3>${esc(t.cat)} · ${esc(t.name || "Tournoi")}</h3><div class="small muted">${t.time ? t.time.replace(":", "h") + (t.endTime ? "–" + t.endTime.replace(":", "h") : "") + " · " : ""}${t.partner ? "avec " + esc(t.partner) + " · " : ""}${d > 0 ? "dans " + d + " j" : d === 0 ? "aujourd'hui" : "passé"}</div></div>
       <button class="btn sm ${d <= 0 ? "primary" : "ghost"}" data-res="${t.id}" type="button">${d <= 0 ? "Résultat" : "…"}</button></div>`; }).join("") : `<p class="muted small" style="margin:0">Aucun tournoi prévu. La semaine d'un tournoi, la salle passe toute seule en mode tournoi.</p>`}
 
+    ${ravitoTeaser()}
+
     <div class="row between" style="margin-top:6px"><h2>Résultats</h2><span class="small muted">${res.length} tournois${wins + losses ? ` · ${wins} V – ${losses} D` : ""}</span></div>
     ${res.map(r => `<details class="log"><summary><span class="letter" style="font-size:13px">${esc(r.cat)}</span><div><b>${esc(r.name)}</b><div class="small muted">${frDate(r.date)} · ${r.place}e / ${r.pairs} paires${r.partner ? " · " + esc(r.partner) : ""}</div></div><span style="color:var(--good);font-weight:700">${r.pts} pts${r.estimated ? "*" : ""}</span></summary>
       <div class="log-body">${r.matches ? `<div>Matchs : ${esc(r.matches)}</div>` : ""}${r.estimated ? `<div class="small muted">* Points estimés, en attente du classement officiel.</div>` : ""}
@@ -2824,7 +2847,7 @@ function renderSettings() {
     ${syncHtml()}
     <h2 style="margin-top:12px">Rappels</h2>
     ${Store.mode !== "db" ? `<p class="small muted" style="margin:0">Active d'abord la synchro ci-dessus : les rappels passent par ton compte.</p>`
-      : Store.lsGet("pushOn") ? `<div class="notice info small">🔔 Rappels activés sur ce téléphone :<ul style="margin:6px 0 0;padding-left:18px"><li>la veille à 20 h d'une séance de salle prévue</li><li>1 h 15 avant un match (pour l'échauffement)</li><li>la veille d'un tournoi</li><li>après un match, pour le noter</li><li>le lundi à 8 h pour la pesée</li><li>le jeudi soir s'il manque une séance M</li>${H().hydra ? "<li>de quoi boire, toutes les " + String(H().hEvery).replace(".", ",") + " h de " + H().hFrom.replace(":", "h") + " à " + H().hTo.replace(":", "h") + "</li>" : ""}${H().stretch ? "<li>étirements après le padel, motricité les soirs libres</li>" : ""}${H().crea ? "<li>créatine à " + H().creaAt.replace(":", "h") + (H().creaAt2 && H().creaAt2 > H().creaAt ? " et " + H().creaAt2.replace(":", "h") : "") + " (sauf si déjà cochée)</li>" : ""}</ul></div><button class="btn primary block" id="push-test" type="button">Envoyer une notification de test</button><button class="btn ghost block" id="push-on" type="button">Réactiver (si tu ne reçois rien)</button>`
+      : Store.lsGet("pushOn") ? `<div class="notice info small">🔔 Rappels activés sur ce téléphone :<ul style="margin:6px 0 0;padding-left:18px"><li>la veille à 20 h d'une séance de salle prévue</li><li>1 h 15 avant un match (pour l'échauffement)</li><li>la veille d'un tournoi, avec ce qu'il manque dans le sac</li><li>après un match, pour le noter</li><li>le lundi à 8 h pour la pesée</li><li>le jeudi soir s'il manque une séance M</li>${H().hydra ? "<li>de quoi boire, toutes les " + String(H().hEvery).replace(".", ",") + " h de " + H().hFrom.replace(":", "h") + " à " + H().hTo.replace(":", "h") + "</li>" : ""}${H().stretch ? "<li>étirements après le padel, motricité les soirs libres</li>" : ""}${H().crea ? "<li>créatine à " + H().creaAt.replace(":", "h") + (H().creaAt2 && H().creaAt2 > H().creaAt ? " et " + H().creaAt2.replace(":", "h") : "") + " (sauf si déjà cochée)</li>" : ""}</ul></div><button class="btn primary block" id="push-test" type="button">Envoyer une notification de test</button><button class="btn ghost block" id="push-on" type="button">Réactiver (si tu ne reçois rien)</button>`
       : `<p class="small muted" style="margin:0">Séance du lendemain, échauffement avant un match, pesée du lundi, match à noter… L'appli doit être ouverte depuis son icône sur l'écran d'accueil.</p><button class="btn primary block" id="push-on" type="button">Activer les rappels</button>`}
     ${healthSettingsHtml()}
     <h2 style="margin-top:12px">Nouveau cycle</h2>
@@ -2840,7 +2863,7 @@ function renderSettings() {
     <p class="sync">${Store.mode === "db" ? "Sauvegardé sur ton compte, sur tous tes appareils." : "Données sur cet appareil uniquement."}</p>
   </div>`;
   $("#bk-copy").onclick = async () => {
-    const data = JSON.stringify({ v: 1, settings: S.settings, tests: S.tests, logs: S.logs.map(({ _id, ...l }) => ({ ...l, _id })), current: S.current, comp: S.comp, padel: S.padel, weights: S.weights, journal: S.journal, extras: S.extras, health: S.health, ecole: S.ecole });
+    const data = JSON.stringify({ v: 1, settings: S.settings, tests: S.tests, logs: S.logs.map(({ _id, ...l }) => ({ ...l, _id })), current: S.current, comp: S.comp, padel: S.padel, weights: S.weights, journal: S.journal, extras: S.extras, health: S.health, ecole: S.ecole, ravito: S.ravito });
     try { await navigator.clipboard.writeText(data); toast("Sauvegarde copiée"); }
     catch (e) { $("#bk-in").value = data; $("#bk-in").select(); toast("Copie-la depuis le champ"); }
   };
@@ -2848,7 +2871,7 @@ function renderSettings() {
     let d; try { d = JSON.parse($("#bk-in").value); } catch (e) { toast("Sauvegarde illisible"); return; }
     if (!d || !d.settings) { toast("Sauvegarde illisible"); return; }
     confirmSheet("Restaurer cette sauvegarde ?", "Elle remplace les données actuelles de l'appli.", "Restaurer", async () => {
-      Store.lsSet("settings", d.settings); Store.lsSet("tests", d.tests || {}); Store.lsSet("logs", d.logs || []); Store.lsSet("current", d.current || null); if (d.comp) Store.lsSet("comp", d.comp); if (d.padel) Store.lsSet("padel", d.padel); if (d.weights) Store.lsSet("weights", d.weights); if (d.journal) Store.lsSet("journal", d.journal); if (d.extras) Store.lsSet("extras", d.extras); if (d.health) Store.lsSet("health", d.health); if (d.ecole) Store.lsSet("ecole", d.ecole);
+      Store.lsSet("settings", d.settings); Store.lsSet("tests", d.tests || {}); Store.lsSet("logs", d.logs || []); Store.lsSet("current", d.current || null); if (d.comp) Store.lsSet("comp", d.comp); if (d.padel) Store.lsSet("padel", d.padel); if (d.weights) Store.lsSet("weights", d.weights); if (d.journal) Store.lsSet("journal", d.journal); if (d.extras) Store.lsSet("extras", d.extras); if (d.health) Store.lsSet("health", d.health); if (d.ecole) Store.lsSet("ecole", d.ecole); if (d.ravito) Store.lsSet("ravito", d.ravito);
       if (Store.mode === "db") await Store.upload().catch(() => {});
       location.reload();
     });
@@ -3285,10 +3308,10 @@ try { applyTheme((JSON.parse(localStorage.getItem("padelapp2:extras")) || {}).th
     Store.lsSet("seedA2", true);
   }
   try {
-    const [settings, current, tests, logs, padel, weights, journal, extras, health, ecole, steps, comp] = await Promise.all([
+    const [settings, current, tests, logs, padel, weights, journal, extras, health, ecole, ravito, steps, comp] = await Promise.all([
       ...["settings", "current", "tests"].map(k => Store.get(k)), Store.logs(),
-      ...["padel", "weights", "journal", "extras", "health", "ecole"].map(k => Store.get(k)), Store.mode === "db" ? Store.get("steps") : null, Store.get("comp")]);
-    S.padel = padel || []; S.weights = weights || []; S.journal = journal || []; S.extras = extras || {}; S.health = health || {}; S.ecole = ecole || {}; S.steps = steps || {};
+      ...["padel", "weights", "journal", "extras", "health", "ecole", "ravito"].map(k => Store.get(k)), Store.mode === "db" ? Store.get("steps") : null, Store.get("comp")]);
+    S.padel = padel || []; S.weights = weights || []; S.journal = journal || []; S.extras = extras || {}; S.health = health || {}; S.ecole = ecole || {}; S.ravito = ravito || {}; S.steps = steps || {};
     S.comp = comp || seedComp(); if (!comp) Store.set("comp", S.comp);
     S.settings = settings; S.current = current; S.tests = tests || {}; S.logs = logs || [];
   } catch (e) { if (Store.mode === "db") S.loadError = true; }
