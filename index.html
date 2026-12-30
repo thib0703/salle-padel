@@ -154,7 +154,7 @@ details.how[open] summary::before { content: "− "; }
 .log-body { padding: 0 14px 14px; font-size: 14.5px; display: flex; flex-direction: column; gap: 6px; }
 .log-body .l { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 6px; }
 .log-body .l span:last-child { color: var(--muted); text-align: right; }
-select { font: inherit; color: var(--chalk); background: var(--court-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; width: 100%; }
+select { min-width: 0; font: inherit; color: var(--chalk); background: var(--court-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; width: 100%; }
 .chart { background: var(--court-2); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; }
 .chart svg { width: 100%; height: auto; display: block; }
 .ttable { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -163,7 +163,7 @@ select { font: inherit; color: var(--chalk); background: var(--court-2); border:
 .ttable td input { width: 100%; min-width: 0; background: var(--court); border: 1px solid var(--line); border-radius: 8px; padding: 8px 6px; font-size: 15px; text-align: center; font-variant-numeric: tabular-nums; }
 .ttable td.n { font-weight: 600; }
 .ttable td.n small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
-label.fld { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+label.fld { min-width: 0; display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
 .toggle { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--court-2); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
 .sw { width: 52px; height: 30px; border-radius: 999px; background: var(--court-3); border: 0; position: relative; flex: none; }
 .sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--chalk); transition: transform .15s; }
@@ -277,6 +277,34 @@ label.fld { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
 .jv-steps .btn { padding: 14px 4px; font-size: 18px; }
 .jv-marks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .jv-marks small { display: block; font-weight: 500; font-size: 12px; opacity: .8; }
+/* École */
+.gear { position: absolute; right: 10px; top: 10px; z-index: 1; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: var(--chalk); background: var(--court-3); }
+.gear svg { width: 22px; height: 22px; }
+.lesson { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; min-height: 52px; padding: 9px 14px; text-decoration: none; color: inherit; border-top: 1px solid var(--line); }
+.lesson:first-child { border-top: 0; }
+.lnum { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 17px; background: var(--court-3); color: var(--muted); }
+.lnum.ok { background: var(--good); color: #062A1B; }
+.lnum.cur { background: var(--ball); color: var(--ball-ink); }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: st; display: grid; gap: 12px; }
+.steps li { counter-increment: st; display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; }
+.steps li::before { content: counter(st); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 18px; background: var(--court-3); color: var(--ball); }
+.steps li span { padding-top: 4px; }
+.courtbox { background: var(--court-2); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; display: grid; gap: 8px; }
+.courtbox svg { width: 100%; height: auto; display: block; }
+.leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--muted); }
+.leg i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+.vid { display: grid; grid-template-columns: 128px 1fr; gap: 12px; align-items: center; width: 100%; text-align: left; background: var(--court-2); border: 1px solid var(--line); border-radius: var(--r); padding: 8px; }
+.vthumb { position: relative; aspect-ratio: 16/9; border-radius: 9px; background: var(--court-3) center/cover no-repeat; display: grid; place-items: center; }
+.vthumb::after { content: "▶"; width: 36px; height: 36px; padding-left: 3px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.65); color: #fff; font-size: 15px; }
+.vplay { display: grid; gap: 8px; }
+.vplay iframe { width: 100%; aspect-ratio: 16/9; border: 0; border-radius: var(--r); background: #000; }
+.det { display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding: 11px 14px; border-top: 1px solid var(--line); }
+.det:first-child { border-top: 0; }
+.det i { font-style: normal; font-size: 19px; line-height: 1.2; }
+.goal { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: center; width: 100%; min-height: 48px; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 10px 0; }
+.goal:first-of-type { border-top: 0; }
+.goal .box { width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid var(--line); display: grid; place-items: center; color: transparent; font-weight: 700; }
+.goal.on .box { background: var(--good); border-color: var(--good); color: #062A1B; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -302,10 +330,10 @@ label.fld { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
   <div class="bar" id="tbar" style="transform: scaleX(0)"></div>
   <nav class="tabs" id="tabs">
     <a href="#accueil" data-tab="accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18M12 4v16"/></svg>Semaine</a>
+    <a href="#ecole" data-tab="ecole"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5L2 9z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M22 9v6"/></svg>École</a>
     <a href="#historique" data-tab="historique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-6"/></svg>Historique</a>
     <a href="#competition" data-tab="competition"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg>Compét</a>
     <a href="#tests" data-tab="tests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="7"/><path d="M12 13V9M10 3h4"/></svg>Tests</a>
-    <a href="#reglages" data-tab="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Réglages</a>
   </nav>
 </div>
 <div class="rx" id="rx" role="dialog" aria-live="assertive">
@@ -322,6 +350,7 @@ label.fld { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+<script src="ecole.js"></script>
 <script>
 "use strict";
 const yt = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
@@ -645,7 +674,7 @@ const POSTMATCH = [
 ];
 
 // Journal de match
-const COUPS = ["Service", "Retour", "Volée", "Bandeja", "Víbora", "Smash", "Lob", "Sortie de vitre", "Défense fond", "Coup droit", "Revers", "Chiquita", "Placement", "Montée au filet", "Physique", "Mental"];
+const COUPS = ["Service", "Retour", "Volée", "Bandeja", "Víbora", "Smash", "Lob", "Sortie de vitre", "Défense fond", "Coup droit", "Revers", "Chiquita", "Bajada", "Placement", "Montée au filet", "Physique", "Mental"];
 
 // Cycles pairs : variantes pour relancer la progression (les charges sont suivies à part)
 const VARIANTS = {
@@ -718,7 +747,7 @@ function weekMode(mon = isoDate(mondayOf(new Date()))) {
 }
 const modeAsked = (mon = isoDate(mondayOf(new Date()))) => !!(S.settings?.weekMode || {})[mon];
 function weekLogs(mon) { const sun = plusDays(mon, 6); return S.logs.filter(l => isGym(l.session)).filter(l => { const d = isoDate(new Date(l.date)); return d >= mon && d <= sun; }).sort((a, b) => a.date.localeCompare(b.date)); }
-const weekGymLogs = () => weekLogs(isoDate(mondayOf(new Date()))).filter(l => l.cycleStart === S.settings.startDate);
+const weekGymLogs = () => weekLogs(isoDate(mondayOf(new Date()))).filter(l => (l.cycle || 1) === cycleNo());
 
 /* ---- Anciennes séances « calculées » (S1, S2…) : affichées telles qu'elles ont été faites ---- */
 const HEAVY = ["squat", "bulgare", "rdl", "fentelat"], JUMPS = ["pieds", "boxjump", "bonds"];
@@ -801,7 +830,7 @@ const FB_CONFIG = {
   appId: "1:564623606130:web:463f4d42b7e3748f2a5deb"
 };
 const VAPID_KEY = "BFakDRVHscjbCVzMvzc2N-p96sATx-RXyKwPLaAnA8uVzqfLS5e4jKVsFJDto_JNuZhhhdU85V2hi0QSICbxJK0";
-const SYNC_KEYS = ["settings", "current", "tests", "padel", "comp", "weights", "journal", "extras", "health"];
+const SYNC_KEYS = ["settings", "current", "tests", "padel", "comp", "weights", "journal", "extras", "health", "ecole"];
 // Synchro Firebase (projet « les-mimichats », même compte que l'appli de couple).
 // Firestore refuse les tableaux imbriqués : chaque valeur est stockée en texte JSON.
 // localStorage reste toujours à jour : l'appli marche hors ligne et sans compte.
@@ -818,13 +847,39 @@ const Store = {
       this.user = user;
       this.base = this.db.collection("sallePadel").doc(user.uid).collection("data");
       this.logsCol = this.db.collection("sallePadel").doc(user.uid).collection("logs");
-      const probe = await this.withTimeout(this.base.doc("settings").get());
-      this.mode = "db";
-      if (!probe.exists && this.lsGet("settings")) await this.upload();
+      await this.connect();
     } catch (e) {
       this.mode = "local";
       this.syncError = e && (e.code === "permission-denied" || e.code === "firestore/permission-denied") ? "rules" : e && e.code === "timeout" ? "offline" : "other";
     }
+  },
+  async connect() {
+    const probe = await this.withTimeout(this.base.doc("settings").get(), 5000);
+    if (!probe.exists && this.lsGet("settings")) await this.upload(); else await this.flush();
+    this.mode = "db"; this.syncError = null; this.lsSet("acct", this.user.uid);
+  },
+  // Ce qui a été noté pendant que le compte était injoignable est gardé en liste d'attente, puis envoyé ici.
+  // Sans ça, la version du serveur écraserait la séance au démarrage suivant.
+  mark(kind, id) {
+    if (this.mode === "db" || !this.lsGet("acct")) return;
+    const p = this.lsGet("pending") || {}; p[kind] = { ...(p[kind] || {}), [id]: Date.now() }; this.lsSet("pending", p);
+  },
+  async flush() {
+    const p = this.lsGet("pending"); if (!p) return;
+    if (this.lsGet("acct") !== this.user.uid) { this.lsSet("pending", null); return; }
+    const batch = this.db.batch(), logs = this.lsGet("logs") || [];
+    for (const [k, t] of Object.entries(p.keys || {})) {
+      const cur = await this.withTimeout(this.base.doc(k).get(), 5000);
+      if (cur.exists && (cur.data().at || 0) > t) continue; // plus récent sur un autre appareil : on le garde
+      const v = this.lsGet(k); v == null ? batch.delete(this.base.doc(k)) : batch.set(this.base.doc(k), { json: JSON.stringify(v), at: t });
+    }
+    for (const id of Object.keys(p.logs || {})) { const l = logs.find(x => x._id === id); if (l) { const { _id, ...log } = l; batch.set(this.logsCol.doc(id), { date: log.date, json: JSON.stringify(log) }); } }
+    for (const id of Object.keys(p.del || {})) batch.delete(this.logsCol.doc(id));
+    batch.commit().catch(() => {}); // appliqué tout de suite au cache, envoyé dès que le réseau le permet
+    // On retire seulement ce qui vient d'être envoyé (une saisie a pu arriver entre-temps)
+    const now = this.lsGet("pending") || {}, left = {};
+    for (const kind of Object.keys(now)) for (const [id, t] of Object.entries(now[kind])) if (p[kind]?.[id] !== t) (left[kind] = left[kind] || {})[id] = t;
+    this.lsSet("pending", Object.keys(left).length ? left : null);
   },
   // Premier branchement : envoie tout ce qui est sur le téléphone vers le compte
   async upload() {
@@ -846,7 +901,7 @@ const Store = {
   queues: {},
   set(k, v) {
     this.lsSet(k, v);
-    if (this.mode !== "db") return Promise.resolve();
+    if (this.mode !== "db") { this.mark("keys", k); return Promise.resolve(); }
     const prev = this.queues[k] || Promise.resolve();
     // set() est appliqué tout de suite au cache hors ligne ; on n'attend pas le serveur
     const run = prev.catch(() => {}).then(() => { const w = v == null ? this.base.doc(k).delete() : this.base.doc(k).set({ json: JSON.stringify(v), at: Date.now() }); w.catch(() => {}); });
@@ -864,12 +919,12 @@ const Store = {
   async addLog(log) {
     const id = "log-" + Date.now();
     const l = this.lsGet("logs") || []; l.push({ ...log, _id: id }); this.lsSet("logs", l);
-    if (this.mode === "db") this.logsCol.doc(id).set({ date: log.date, json: JSON.stringify(log) }).catch(() => {});
+    if (this.mode === "db") this.logsCol.doc(id).set({ date: log.date, json: JSON.stringify(log) }).catch(() => {}); else this.mark("logs", id);
     return id;
   },
   async delLog(id) {
     this.lsSet("logs", (this.lsGet("logs") || []).filter(l => l._id !== id));
-    if (this.mode === "db") this.logsCol.doc(id).delete().catch(() => {});
+    if (this.mode === "db") this.logsCol.doc(id).delete().catch(() => {}); else this.mark("del", id);
   }
 };
 
@@ -908,9 +963,7 @@ function lastFor(exId) {
   return null;
 }
 function doneThisWeek(wi) {
-  const set = new Set();
-  for (const l of S.logs) if (l.week === wi.week && l.cycleStart === S.settings.startDate && isGym(l.session)) set.add(l.session);
-  return set;
+  return new Set(weekGymLogs().map(l => l.session));
 }
 const homeOn = iso => S.logs.some(l => l.session === "M" && isoDate(new Date(l.date)) === iso);
 function homeThisWeek() {
@@ -949,7 +1002,9 @@ function route() {
   if (h === "bilan") { setTab("historique"); return renderBilan(); }
   if (h === "tests") { setTab(h); return renderTests(); }
   if (h === "competition") { setTab(h); return renderComp(); }
-  if (h === "reglages") { setTab(h); return renderSettings(); }
+  if (h === "reglages") { setTab("accueil"); return renderSettings(); }
+  if (h === "ecole") { setTab(h); return renderEcole(); }
+  if (h.startsWith("lecon-")) { setTab("ecole"); return renderLesson(h.slice(6)); }
   setTab("accueil"); renderHome();
 }
 
@@ -1048,7 +1103,7 @@ function planWeek(wi) {
   const mon = isoDate(mondayOf(new Date())), todayIso = isoDate(new Date());
   const days = Array.from({ length: 7 }, (_, i) => plusDays(mon, i));
   const done = doneThisWeek(wi);
-  const doneDay = {}; for (const l of S.logs) if (l.week === wi.week && l.cycleStart === S.settings.startDate && isGym(l.session)) doneDay[isoDate(new Date(l.date))] = l.session;
+  const doneDay = {}; for (const l of weekGymLogs()) doneDay[isoDate(new Date(l.date))] = l.session;
   const ORD = wi.order || weekOrder(wi);
   const fit = (k, d) => sessionFit(wi.fitk?.[k] || k, d);
   let todo = ORD.filter(k => !done.has(k));
@@ -1183,7 +1238,8 @@ function renderHome() {
   <div class="stack">
     ${wi.over ? `<div class="notice">Tes 12 semaines sont terminées. Fais tes tests de la semaine 12, puis lance le cycle ${cycleNo() + 1} : ${(cycleNo() + 1) % 2 === 0 ? "quelques exercices changent pour relancer la progression, " : "retour aux exercices du cycle 1, "}tes charges repartent de tes dernières séances.<button class="btn primary block" id="next-cycle" type="button" style="margin-top:10px">Lancer le cycle ${cycleNo() + 1}</button></div>` : ""}
     <section class="week-head">
-      <div class="eyebrow">${cycleNo() > 1 ? "Cycle " + cycleNo() + " · " : ""}Bloc ${wi.bloc + 1} · ${BLOCS[wi.bloc]}</div>
+      <a class="gear" href="#reglages" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></a>
+      <div class="eyebrow" style="padding-right:50px">${cycleNo() > 1 ? "Cycle " + cycleNo() + " · " : ""}Bloc ${wi.bloc + 1} · ${BLOCS[wi.bloc]}</div>
       <div class="row" style="align-items:baseline;gap:8px;margin-top:6px"><span class="big num">S${wi.cw}</span><span class="muted">/ 12</span></div>
       ${weekBar(wi)}
       ${chips.length ? `<div class="row wrap" style="margin-top:12px">${chips.join("")}</div>` : ""}
@@ -1194,8 +1250,9 @@ function renderHome() {
     ${(() => { const today = padelOn(P.todayIso); const m = today.find(p => p.type === "match" || p.type === "tournoi");
       return `<div class="row"><button class="btn ${m ? "primary" : "ghost"}" id="prematch" type="button" style="flex:1">🔥 Avant-match<small style="display:block;font-weight:500;font-size:12px">8 min</small></button><button class="btn ghost" id="postmatch" type="button" style="flex:1">🧘 Récup après<small style="display:block;font-weight:500;font-size:12px">8 min</small></button></div>`; })()}
     ${(() => { const t = matchToNote(); return t ? `<button class="notice info small" id="note-match" type="button" style="text-align:left;color:inherit;font:inherit;width:100%">📝 Note ton ${t.type === "tournoi" ? "tournoi" : "match"} ${t.date === P.todayIso ? "d'aujourd'hui" : frDate(t.date)} : ce qui a marché, ce qui a coincé (30 s) ›</button>` : ""; })()}
+    ${lessonTeaser()}
     ${gripNotice()}
-    ${!weekWeight() ? `<a class="notice info small" href="#tests" style="display:block;text-decoration:none;color:inherit">⚖️ Pense à ta pesée de la semaine (prise de masse) ›</a>` : ""}
+    ${!weekWeight() ? `<a class="notice info small" href="#tests" style="display:block;text-decoration:none;color:inherit">⚖️ Pense à ta pesée de la semaine ›</a>` : ""}
     ${asked ? modeHtml(wi, P) : ""}
     ${asked ? `<div class="row between"><h2>${headTxt}</h2><span class="small muted">${done.size}/${order.length} faites</span></div>
     ${cards}
@@ -1207,7 +1264,7 @@ function renderHome() {
     ${wi.deload ? `<div class="notice info small">Semaine allégée : mêmes exercices et mêmes charges, moins de séries. C'est aussi la semaine des tests.</div>` : ""}
     <div class="toggle"><div><b>Semaine de tournoi</b><div class="small muted">Tes séances restent, avec une série de moins par exercice. La séance jambes est placée loin du tournoi.</div></div><button class="sw" id="tw" role="switch" aria-checked="${wi.tournament}" aria-label="Semaine de tournoi"></button></div>
     ${recent ? `<div class="stack" style="gap:6px"><h3>Dernières séances</h3>${recent}</div>` : ""}
-    <p class="sync">${Store.mode === "db" ? "Synchronisé sur ton compte, sur tous tes appareils." : "Sauvegarde sur cet appareil uniquement."}</p>
+    <p class="sync">${Store.mode === "db" ? "Synchronisé sur ton compte, sur tous tes appareils." : Store.lsGet("acct") ? "Réseau trop faible : tout est gardé sur ce téléphone et partira sur ton compte dès que possible." : "Sauvegarde sur cet appareil uniquement."}</p>
   </div>`;
   syncReminders(); bindHealth();
   app.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => setWeekMode(+b.dataset.mode));
@@ -1219,6 +1276,7 @@ function renderHome() {
   const nc = $("#next-cycle"); if (nc) nc.onclick = () => newCycle();
   app.querySelectorAll("[data-pad]").forEach(b => b.onclick = () => padelSheet(S.padel.find(x => x.id === b.dataset.pad), b.dataset.occ));
   $("#tw").onclick = async () => {
+    if (compTournamentWeek(new Date())) { toast("Activé par ton tournoi du calendrier (onglet Compét)"); return; }
     const tw = new Set(S.settings.tournamentWeeks || []);
     tw.has(wi.week) ? tw.delete(wi.week) : tw.add(wi.week);
     S.settings = { ...S.settings, tournamentWeeks: [...tw] };
@@ -1227,7 +1285,7 @@ function renderHome() {
 }
 
 let saveT = null;
-function saveCurrent() { clearTimeout(saveT); saveT = setTimeout(() => Store.set("current", S.current).catch(() => toast("Sauvegarde impossible")), 1000); }
+function saveCurrent() { if (S.current) S.current.lastAt = Date.now(); clearTimeout(saveT); saveT = setTimeout(() => Store.set("current", S.current).catch(() => toast("Sauvegarde impossible")), 1000); }
 function ensureCurrent(key) {
   if (!S.current) { S.current = { session: key, startedAt: Date.now(), entries: {}, warm: [], ...(PROGRAM[key]?.spec ? { spec: PROGRAM[key].spec } : {}) }; }
   return S.current;
@@ -1499,7 +1557,7 @@ function reactTick() {
 // Guidé (avant-match, récup) : chaque étape s'affiche d'abord en pause, le temps de lire.
 // Le chrono ne part qu'en appuyant sur « C'est parti » ; à la fin, l'étape suivante attend à son tour.
 // Étirement « par jambe / par côté » : bip et « Change de côté » à mi-temps.
-function startGuided(steps, doneMsg = "Terminé !") {
+function startGuided(steps, doneMsg = "Terminé !", onDone = null) {
   stopTimer(); stopReact(); unlockAudio();
   Object.assign(R, { guided: steps, gi: -1, run: false, left: 0, half: false, sides: false });
   $("#react").classList.add("on", "rest");
@@ -1509,7 +1567,7 @@ function startGuided(steps, doneMsg = "Terminé !") {
     const [n, sec, d] = steps[R.gi];
     $("#r-info").textContent = `Étape ${R.gi + 1} / ${steps.length} · ${Math.round(total / 60)} min au total`;
     $("#r-arrow").textContent = R.gi + 1;
-    $("#r-word").innerHTML = `${esc(n)}<div class="small muted" style="font-family:var(--body);font-weight:400;font-size:16px;max-width:420px;margin:10px auto 0">${esc(d)}</div>${R.sides && R.half ? `<div class="chip ball" style="margin-top:12px;display:inline-block">↔ Change de côté</div>` : ""}`;
+    $("#r-word").innerHTML = `${esc(n)}<div class="small muted" style="font-family:var(--body);font-weight:400;font-size:16px;max-width:420px;margin:10px auto 0">${esc(d)}</div>${R.sides && R.half ? `<div class="chip ball" style="margin-top:12px;display:inline-block">↔ ${steps[R.gi][3] ? "Échangez les rôles" : "Change de côté"}</div>` : ""}`;
   };
   const paint = () => {
     $("#r-time").textContent = mmss(Math.max(0, R.left));
@@ -1518,9 +1576,9 @@ function startGuided(steps, doneMsg = "Terminé !") {
     $("#react").classList.toggle("rest", !R.run);
   };
   const load = () => {
-    R.gi++; if (R.gi >= steps.length) { go.style.display = "none"; beep(0, 660, .5); beep(.3, 880, .5); stopReact(); toast(doneMsg); return; }
-    const [, sec, d] = steps[R.gi];
-    Object.assign(R, { run: false, left: sec, half: false, sides: /par (jambe|côté|bras)|les deux bras/i.test(d), cd: {} });
+    R.gi++; if (R.gi >= steps.length) { go.style.display = "none"; beep(0, 660, .5); beep(.3, 880, .5); stopReact(); toast(doneMsg); if (onDone) onDone(); return; }
+    const [, sec, d, sw] = steps[R.gi];
+    Object.assign(R, { run: false, left: sec, half: false, sides: sw != null ? !!sw : /par (jambe|côté|bras)|les deux bras/i.test(d), cd: {} });
     go.style.display = ""; show(); paint();
   };
   R.guidedNext = () => { if (R.gi > -1 && R.gi < steps.length) beep(0, 880, .15); load(); };
@@ -1554,7 +1612,7 @@ function finishSession(key) {
     const clean = {};
     for (const [k, arr] of Object.entries(c.entries)) clean[k] = (arr || []).map(s => ({ kg: s?.kg ?? null, reps: s?.reps ?? null, done: !!s?.done }));
     const log = { session: key, date: new Date().toISOString(), week: wi.week, bloc: wi.bloc + 1, deload: wi.deload, tournament: wi.tournament,
-      cycleStart: S.settings.startDate, cycle: cycleNo(), ...(c.spec ? { spec: c.spec } : {}), form: c.form ?? null, durationMin: Math.max(1, Math.round((Date.now() - c.startedAt) / 60000)), entries: clean };
+      cycleStart: S.settings.startDate, cycle: cycleNo(), ...(c.spec ? { spec: c.spec } : {}), form: c.form ?? null, durationMin: Math.max(1, Math.round((Math.min(Date.now(), (c.lastAt || Date.now()) + 10 * 60000) - c.startedAt) / 60000)), entries: clean };
     try {
       const id = await Store.addLog(log);
       S.logs.unshift({ ...log, _id: id }); S.current = null; stopTimer(); stopReact();
@@ -1639,9 +1697,8 @@ function weightTrend() {
 function weightHtml() {
   const ww = weekWeight(), t = weightTrend();
   const msg = t == null ? "La tendance apparaît après 3 pesées. Pèse-toi le même jour chaque semaine, le matin à jeun."
-    : t < 0.1 ? `<b>${fmt(Math.round(t * 100) / 100)} kg/semaine</b> : tu stagnes. Pour prendre du muscle, il faut manger un peu plus : ajoute une collation (fromage blanc, œufs, banane + poignée d'amandes) ou ressers-toi au dîner.`
-    : t <= 0.5 ? `<b>+${fmt(Math.round(t * 100) / 100)} kg/semaine</b> : bon rythme de prise de masse, continue comme ça.`
-    : `<b>+${fmt(Math.round(t * 100) / 100)} kg/semaine</b> : ça monte vite. Surveille le tour de taille, tu peux réduire un peu les portions.`;
+    : (v => Math.abs(t) <= 0.25 ? `<b>${v} kg/semaine</b> : poids stable. Regarde surtout tes charges et ta détente pour juger tes progrès.`
+      : `<b>${v} kg/semaine</b> : ton poids ${t > 0 ? "monte" : "baisse"} en ce moment. Compare avec tes sensations sur le terrain et tes tests.`)((t > 0 ? "+" : "") + fmt(Math.round(t * 100) / 100));
   return `<section class="stack" style="gap:8px">
     <h2>Pesée de la semaine</h2>
     <div class="row"><div class="field" style="flex:1"><input id="w-kg" inputmode="decimal" placeholder="${ww ? fmt(ww.kg) : (S.weights || []).length ? fmt(S.weights[S.weights.length - 1].kg) : "kg"}" value="${ww ? fmt(ww.kg) : ""}" aria-label="Poids en kg"><span>kg</span></div>
@@ -1766,7 +1823,7 @@ function renderJournal() {
   const V = recent.filter(j => resOf(j) === "V").length, D = recent.filter(j => resOf(j) === "D").length;
   const bad = countCoups(recent, "bad"), good = countCoups(recent, "good");
   const todo = matchToNote();
-  const focus = bad[0] && bad[0][1] >= 2 ? `<div class="notice small"><b>À travailler en priorité : ${esc(bad[0][0].toLowerCase())}</b> (noté ${bad[0][1]} fois en 2 mois)${bad[1] && bad[1][1] >= 2 ? `, puis ${esc(bad[1][0].toLowerCase())}` : ""}. Demande à ton coach d'en faire le thème de tes prochains cours.</div>` : "";
+  const focus = bad[0] && bad[0][1] >= 2 ? `<div class="notice small"><b>À travailler en priorité : ${esc(bad[0][0].toLowerCase())}</b> (noté ${bad[0][1]} fois en 2 mois)${bad[1] && bad[1][1] >= 2 ? `, puis ${esc(bad[1][0].toLowerCase())}` : ""}. Demande à ton coach d'en faire le thème de tes prochains cours.${(l => l ? `<a class="btn sm" href="#lecon-${l.id}" style="display:block;margin-top:10px">Voir la leçon : ${esc(l.name)} ›</a>` : "")(lessonFor(bad[0][0]))}</div>` : "";
   const list = all.map(j => `<button class="jcard" type="button" data-j="${j.id}" style="text-align:left;color:inherit;font:inherit">
     <div class="row between"><div class="row">${resOf(j) ? `<span class="res ${resOf(j)}">${resOf(j)}</span>` : ""}<div><b>${frDate(j.date)}</b> · ${{ match: "Match", tournoi: "Tournoi", entrainement: "Entraînement" }[j.type] || "Match"}<div class="small muted">${[j.partner && "avec " + esc(j.partner), j.score && esc(j.score)].filter(Boolean).join(" · ")}</div></div></div>${j.feel ? `<span style="font-size:20px">${FORMS[j.feel - 1][1]}</span>` : ""}</div>
     ${(j.good || []).length || (j.bad || []).length ? `<div class="cgrid">${(j.good || []).map(c => `<span class="chip good">${esc(c)}</span>`).join("")}${(j.bad || []).map(c => `<span class="chip warn">${esc(c)}</span>`).join("")}</div>` : ""}
@@ -1784,6 +1841,172 @@ function renderJournal() {
   $("#j-add").onclick = () => journalSheet(todo ? { date: todo.date, type: todo.type } : {});
   app.querySelectorAll("[data-j]").forEach(b => b.onclick = () => journalSheet(S.journal.find(x => x.id === b.dataset.j)));
 }
+
+/* ------------------------------------------------------------------ ÉCOLE DE PADEL (contenu dans ecole.js) */
+const E = () => (S.ecole = S.ecole || {});
+function saveEcole() { return Store.set("ecole", S.ecole).catch(() => toast("Sauvegarde impossible")); }
+const lessonOf = id => LESSONS.find(l => l.id === id);
+const lessonFor = coup => LESSONS.find(l => l.coups.includes(coup));
+const lessonDone = l => !!E().done?.[l.id];
+const goalsOk = l => l.goals.filter((_, i) => E().goals?.[l.id]?.[i]).length;
+// Combien de fois ce thème a été noté « à travailler » depuis 2 mois (ou depuis que la leçon est validée)
+function lessonAlerts(l) {
+  const since = [isoDate(new Date(Date.now() - 60 * DAY)), E().done?.[l.id] || ""].sort().pop(), after = lessonDone(l);
+  return (S.journal || []).filter(j => (after ? j.date > since : j.date >= since) && (j.bad || []).some(c => l.coups.includes(c))).length;
+}
+const lessonReview = l => lessonDone(l) && lessonAlerts(l) >= 2;
+// Leçon du moment : celle que tu as choisie, sinon ton point faible du journal, sinon la suivante
+function currentLesson() {
+  const pin = lessonOf(E().pin); if (pin && (!lessonDone(pin) || lessonReview(pin))) return { l: pin, why: "Tu l'as choisie" };
+  const weak = LESSONS.filter(l => !lessonDone(l) || lessonReview(l)).map(l => [l, lessonAlerts(l)]).filter(x => x[1] >= 2).sort((a, b) => b[1] - a[1])[0];
+  if (weak) return { l: weak[0], why: `Noté ${weak[1]} fois à travailler dans ton journal` };
+  const next = LESSONS.find(l => !lessonDone(l));
+  return next ? { l: next, why: Object.keys(E().done || {}).length ? "La suite de ton parcours" : "Pour bien commencer" } : null;
+}
+function lessonTeaser() {
+  const c = currentLesson(); if (!c) return "";
+  return `<a class="sess" href="#lecon-${c.l.id}"><div class="letter" style="font-size:26px">🎓</div><div><h3>${esc(c.l.name)}</h3><div class="small muted">Ta leçon du moment · ${goalsOk(c.l)}/${c.l.goals.length} objectifs</div></div><span class="arrow">›</span></a>`;
+}
+
+function renderEcole() {
+  const c = currentLesson(), n = LESSONS.filter(lessonDone).length, ss = E().sessions || [], min = ss.reduce((a, s) => a + s.min, 0);
+  const day = Math.floor(parseISO(isoDate(new Date())).getTime() / DAY); let tip = day % TIPS.length;
+  app.innerHTML = `<div class="stack">
+    <h1>École</h1>
+    ${c ? `<section class="week-head">
+      <div class="eyebrow">Ta leçon du moment</div>
+      <h2 style="margin-top:6px;font-size:28px">${esc(c.l.name)}</h2>
+      <p class="small muted" style="margin:6px 0 0">${esc(c.why)} · ${goalsOk(c.l)}/${c.l.goals.length} objectifs atteints</p>
+      <div class="row" style="margin-top:14px"><a class="btn primary" href="#lecon-${c.l.id}" style="flex:1">Voir la leçon</a><button class="btn" id="ec-train" type="button" style="flex:1">M'entraîner</button></div>
+    </section>` : `<div class="notice info"><b>Toutes les leçons sont validées.</b> Continue à noter tes matchs : si un point faible revient, la leçon réapparaît ici.</div>`}
+    <div class="notice info small"><div class="row between"><b>💡 Conseil du jour</b><button class="btn sm ghost" id="ec-tip" type="button">Un autre</button></div><div id="ec-tiptxt" style="margin-top:6px;font-size:15.5px">${esc(TIPS[tip])}</div></div>
+    <div><div class="row between"><h2>Ton parcours</h2><span class="small muted num">${n}/${LESSONS.length} validées</span></div>
+      <div class="meter" style="margin-top:8px"><i style="width:${n / LESSONS.length * 100}%"></i></div></div>
+    ${ETAPES.map(([t, sub], e) => { const ls = LESSONS.filter(l => l.e === e); return `<section class="stack" style="gap:8px;margin-top:4px">
+      <div><h3>Étape ${e + 1} · ${esc(t)}</h3><div class="small muted">${esc(sub)}</div></div>
+      <div class="ex">${ls.map(l => { const ok = lessonDone(l), rev = lessonReview(l), cur = c?.l === l, a = lessonAlerts(l), g = goalsOk(l);
+        return `<a class="lesson" href="#lecon-${l.id}"><span class="lnum ${ok ? "ok" : cur ? "cur" : ""}">${ok ? "✓" : LESSONS.indexOf(l) + 1}</span><span><b>${esc(l.name)}</b>${!ok && g ? `<span class="small muted" style="display:block">${g}/${l.goals.length} objectifs</span>` : ""}</span>${rev || (!ok && a >= 2) ? `<span class="chip warn">${rev ? "À revoir" : "À travailler"}</span>` : `<span class="arrow">›</span>`}</a>`; }).join("")}</div></section>`; }).join("")}
+    <p class="small muted" style="margin:0">Tu peux ouvrir les leçons dans l'ordre que tu veux. Déjà à l'aise sur l'une d'elles ? Coche ses objectifs.</p>
+    ${ss.length ? `<div class="stack" style="gap:6px"><div class="row between"><h2>Entraînements</h2><span class="small muted">${ss.length} · ${durLabel(min)}</span></div>
+      ${ss.slice(-6).reverse().map(s => `<div class="row between small"><span>${frDate(s.date)} · ${esc(lessonOf(s.l)?.name || "Leçon")}</span><span class="muted">${durLabel(s.min)}</span></div>`).join("")}</div>` : ""}
+  </div>`;
+  const tr = $("#ec-train"); if (tr) tr.onclick = () => trainSheet(c.l);
+  $("#ec-tip").onclick = () => { tip = (tip + 1) % TIPS.length; $("#ec-tiptxt").textContent = TIPS[tip]; };
+}
+
+// Schéma du terrain vu de dessus (retourné si tu joues à gauche)
+function courtSvg(c) {
+  const K = 16, m = 8, flip = S.extras?.card?.side === "G", X = x => m + x * K, Y = y => m + (flip ? 10 - y : y) * K;
+  const pt = p => X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1), path = a => a.map((p, i) => (i ? "L" : "M") + pt(p)).join(" ");
+  const arrow = (a, col, dash) => { const [q, e] = a.slice(-2), an = Math.atan2(Y(e[1]) - Y(q[1]), X(e[0]) - X(q[0])), h = t => `${(X(e[0]) - 9 * Math.cos(an + t)).toFixed(1)} ${(Y(e[1]) - 9 * Math.sin(an + t)).toFixed(1)}`;
+    return `<path d="${path(a)}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" ${dash ? `stroke-dasharray="${dash}"` : ""}/><path d="M${h(.5)} L${pt(e)} L${h(-.5)}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`; };
+  const dot = (p, f, t = "") => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="9" fill="${f}" stroke="var(--court)" stroke-width="1.5"/>${t ? `<text x="${X(p[0])}" y="${Y(p[1]) + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ball-ink)">${t}</text>` : ""}`;
+  const ln = (a, b, col = "var(--line)", w = 1.5) => `<path d="${path([a, b])}" stroke="${col}" stroke-width="${w}"/>`;
+  return `<div class="courtbox"><svg viewBox="0 0 ${20 * K + 2 * m} ${10 * K + 2 * m}" role="img" aria-label="${esc(c.cap)}">
+    <rect x="${m}" y="${m}" width="${20 * K}" height="${10 * K}" rx="3" fill="var(--court)" stroke="var(--muted)" stroke-width="2"/>
+    ${ln([3.05, 0], [3.05, 10])}${ln([16.95, 0], [16.95, 10])}${ln([3.05, 5], [16.95, 5])}${ln([10, 0], [10, 10], "var(--chalk)", 2.5)}
+    ${c.inb ? arrow(c.inb, "var(--muted)", "5 5") : ""}${(c.moves || []).map(a => arrow(a, "var(--good)", "2 5")).join("")}${(c.out || []).map(a => arrow(a, "var(--ball)")).join("")}
+    ${c.opp.map(p => dot(p, "var(--warn)")).join("")}${dot(c.mate, "var(--chalk)")}${dot(c.me, "var(--ball)", "T")}</svg>
+    <div class="leg"><span><i style="background:var(--ball)"></i>Toi${c.out ? " et ta balle" : ""}</span><span><i style="background:var(--chalk)"></i>Partenaire</span><span><i style="background:var(--warn)"></i>Adversaires</span>${c.moves ? `<span><i style="background:var(--good)"></i>Déplacement</span>` : ""}${c.inb ? `<span><i style="background:var(--muted)"></i>Balle adverse</span>` : ""}</div>
+    <div class="small">${esc(c.cap)}</div></div>`;
+}
+
+const WHO = { 1: "Seul sur le terrain", 2: "À deux", 4: "À quatre", M: "À la maison" };
+const DET = [["eyes", "👀", "Ton regard"], ["feet", "👣", "Tes jambes"], ["hand", "✋", "Ta prise et ton bras"], ["place", "📍", "Ton placement"], ["head", "💭", "Dans ta tête"]];
+function renderLesson(id) {
+  const l = lessonOf(id); if (!l) { location.hash = "#ecole"; return; }
+  const D = DETAILS[l.id];
+  const i = LESSONS.indexOf(l), prev = LESSONS[i - 1], next = LESSONS[i + 1], pinned = E().pin === l.id, a = lessonAlerts(l);
+  app.innerHTML = `<div class="stack">
+    <a class="back" href="#ecole">‹ École</a>
+    <div><div class="eyebrow">Étape ${l.e + 1} · Leçon ${i + 1}</div><h1>${esc(l.name)}</h1></div>
+    <p style="margin:0">${esc(l.why)}</p>
+    ${a >= 2 ? `<div class="notice small">Tu l'as noté ${a} fois « à travailler » ${lessonDone(l) ? "depuis que tu as validé cette leçon" : "ces deux derniers mois"}.</div>` : ""}
+    ${l.court ? courtSvg(l.court) : ""}
+    <h2>Étape par étape</h2>
+    <ol class="steps">${l.steps.map(t => `<li><span>${esc(t)}</span></li>`).join("")}</ol>
+    <h2 style="margin-top:6px">Les détails qui changent tout</h2>
+    <div class="ex">${DET.map(([k, ic, t]) => `<div class="det"><i aria-hidden="true">${ic}</i><div><b>${t}</b><div style="font-size:15px">${esc(D[k])}</div></div></div>`).join("")}</div>
+    <h2 style="margin-top:6px">En vidéo</h2>
+    <div class="stack" style="gap:8px" id="lc-vids">${D.vids.map(([v, t, by, note]) => `<button class="vid" type="button" data-v="${v}"><span class="vthumb" style="background-image:url(https://i.ytimg.com/vi/${v}/mqdefault.jpg)"></span><span><b>${esc(t)}</b>${by || note ? `<span class="small muted" style="display:block">${esc([by, note].filter(Boolean).join(" · "))}</span>` : ""}</span></button>`).join("")}</div>
+    <a class="small muted" href="${yt(l.video)}" target="_blank" rel="noopener" style="padding:4px 0">Chercher d'autres vidéos sur YouTube ›</a>
+    <h2 style="margin-top:6px">Les erreurs fréquentes</h2>
+    <div class="ex">${l.errors.map(([e, f], k) => `<div style="padding:11px 14px;${k ? "border-top:1px solid var(--line)" : ""}"><b>${esc(e)}</b><div class="small muted" style="margin-top:2px">${esc(f)}</div></div>`).join("")}</div>
+    <h2 style="margin-top:6px">Exercices</h2>
+    ${l.drills.map(([w, n, t]) => `<div class="ex" style="padding:12px 14px"><div class="row between" style="align-items:flex-start"><h3>${esc(n)}</h3><span class="chip" style="white-space:nowrap">${WHO[w]}</span></div><div style="font-size:15px;margin-top:6px">${esc(t)}</div></div>`).join("")}
+    <div class="notice info small"><b>Trop dur ?</b> ${esc(D.easy)}<br><b>Trop facile ?</b> ${esc(D.hard)}</div>
+    <button class="btn primary block" id="lc-train" type="button">Préparer un entraînement</button>
+    <h2 style="margin-top:6px">Tes objectifs</h2>
+    <div class="ex" style="padding:4px 14px" id="lc-goals">${l.goals.map((g, k) => { const on = !!E().goals?.[l.id]?.[k]; return `<button class="goal ${on ? "on" : ""}" data-g="${k}" type="button" aria-pressed="${on}"><span class="box">✓</span><span>${esc(g)}</span></button>`; }).join("")}</div>
+    <p class="small muted" style="margin:0" id="lc-state"></p>
+    <div class="notice info small"><b>💡 À retenir :</b> ${esc(l.tip)}<div style="margin-top:8px"><b>Ton mot-clé en match :</b> <span class="chip ball">${esc(D.cue)}</span></div></div>
+    ${D.src ? `<p class="small muted" style="margin:0">Pour aller plus loin : ${D.src.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener" style="color:inherit">${esc(t)}</a>`).join(", ")}</p>` : ""}
+    <button class="btn ghost block" id="lc-pin" type="button">${pinned ? "Ne plus la garder en leçon du moment" : "En faire ma leçon du moment"}</button>
+    <div class="row">${prev ? `<a class="btn sm" href="#lecon-${prev.id}" style="flex:1">‹ ${esc(prev.name)}</a>` : ""}${next ? `<a class="btn sm" href="#lecon-${next.id}" style="flex:1">${esc(next.name)} ›</a>` : ""}</div>
+  </div>`;
+  const state = () => { $("#lc-state").textContent = lessonDone(l) ? `Leçon validée le ${frDate(parseISO(E().done[l.id]))}` : "Coche un objectif quand tu y arrives deux séances de suite. Tout coché, la leçon est validée."; };
+  state();
+  // La vidéo ne se charge que si tu la touches
+  $("#lc-vids").onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; const v = b.dataset.v, d = document.createElement("div"); d.className = "vplay";
+    d.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v}?playsinline=1&rel=0&autoplay=1" title="${esc(b.querySelector("b").textContent)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="btn sm ghost" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">Ouvrir dans YouTube ›</a>`;
+    b.replaceWith(d); };
+  $("#lc-goals").onclick = e => { const b = e.target.closest("[data-g]"); if (!b) return;
+    const all = E().goals = { ...(E().goals || {}) }, g = all[l.id] = [...(all[l.id] || [])], k = +b.dataset.g; g[k] = !g[k];
+    for (let x = 0; x < l.goals.length; x++) g[x] = !!g[x];
+    b.classList.toggle("on", g[k]); b.setAttribute("aria-pressed", g[k]);
+    const d = E().done = { ...(E().done || {}) }, was = !!d[l.id];
+    if (goalsOk(l) === l.goals.length) { if (!was) { d[l.id] = isoDate(new Date()); if (E().pin === l.id) E().pin = null; toast("🎓 Leçon validée"); } } else delete d[l.id];
+    saveEcole(); state(); };
+  $("#lc-pin").onclick = () => { E().pin = pinned ? null : l.id; saveEcole(); toast(pinned ? "Retirée" : "C'est ta leçon du moment"); const y = window.scrollY; renderLesson(id); window.scrollTo(0, y); };
+  $("#lc-train").onclick = () => trainSheet(l);
+}
+
+// Entraînement sur le terrain : échauffement, exercices de la leçon, points à thème, retour au calme
+function trainPlan(l, who, min) {
+  const warm = min >= 60 ? 8 : 5, cool = min >= 60 ? 4 : 2, game = who === "1" ? 0 : Math.round(min * (min >= 60 ? .3 : .25)), avail = min - warm - cool - game;
+  const ok = d => d[0] === who || (who === "4" && d[0] === "2");
+  let dr = l.drills.filter(ok);
+  // Pas plus d'un quart d'heure sur le même exercice : on complète avec les bases (jamais de smash en plus, pour l'épaule),
+  // en commençant par ce que tu as noté « à travailler »
+  const blocks = Math.max(1, Math.ceil(avail / 15));
+  const more = ["vitre", "lob", "volee", "fond", "service", "montee", "placement"].map(lessonOf).filter(x => x !== l).sort((a, b) => lessonAlerts(b) - lessonAlerts(a))
+    .map(x => [x, x.drills.find(d => d[0] === who) || x.drills.find(ok)]).filter(x => x[1]).map(([x, d]) => [d[0], x.name + " · " + d[1], d[2], d[3]]);
+  while (dr.length < blocks && more.length) dr.push(more.shift());
+  const each = Math.floor(avail / dr.length), rest = avail - each * dr.length;
+  return [
+    ["Échauffement", warm * 60, who === "1" ? "Trottiner, pas chassés, cercles de bras, puis des frappes tranquilles contre la vitre." : "Trottiner, pas chassés, cercles de bras, puis échanges tranquilles : fond, volées, quelques balles hautes.", 0],
+    ...dr.map((d, i) => [d[1], (each + (i === 0 ? rest : 0)) * 60, d[2] + (who === "4" && d[0] === "2" ? " Faites-le par paires, en diagonale." : ""), d[3] ? 1 : 0]),
+    ...(game ? [["Points à thème", game * 60, who === "2" ? l.theme + " À deux, jouez en diagonale sur une moitié de terrain." : l.theme, 0]] : []),
+    ["Retour au calme", cool * 60, "Marche, respire lentement, étire mollets, cuisses et épaule. Puis choisis une seule chose à garder pour le prochain match.", 0]
+  ];
+}
+function trainSheet(l) {
+  const can = w => l.drills.some(d => d[0] === w || (w === "4" && d[0] === "2")), whos = ["2", "4", "1"].filter(can);
+  let who = whos.includes(E().who) ? E().who : whos[0], min = E().min || 60;
+  const draw = () => {
+    if (who === "1" && min > 60) min = 60;
+    const pl = trainPlan(l, who, min);
+    $("#sheet").innerHTML = `<h2>${esc(l.name)}</h2>
+      <div class="fld"><b>Vous êtes combien ?</b><div class="row wrap" style="gap:8px">${whos.map(w => `<button type="button" class="chip ${w === who ? "ball" : ""}" data-w="${w}" style="border:0;padding:11px 16px">${{ 1: "Seul", 2: "À 2", 4: "À 4" }[w]}</button>`).join("")}</div></div>
+      <div class="fld"><b>Combien de temps ?</b><div class="row wrap" style="gap:8px">${(who === "1" ? [30, 60] : [30, 60, 90]).map(m => `<button type="button" class="chip ${m === min ? "ball" : ""}" data-m="${m}" style="border:0;padding:11px 16px">${durLabel(m)}</button>`).join("")}</div></div>
+      <div class="ex" style="background:var(--court)">${pl.map(([n, sec], i) => `<div class="row between small" style="padding:10px 12px;${i ? "border-top:1px solid var(--line)" : ""}"><span>${esc(n)}</span><b class="num" style="white-space:nowrap">${Math.round(sec / 60)} min</b></div>`).join("")}</div>
+      <p class="small muted" style="margin:0">Le chrono avance étape par étape et te dit quand échanger les rôles.</p>
+      <button class="btn primary block" id="tr-go" type="button">Lancer l'entraînement</button><button class="btn ghost block" id="m-no" type="button">Fermer</button>`;
+    $("#m-no").onclick = close;
+    $("#tr-go").onclick = () => { E().who = who; E().min = min; saveEcole(); close(); startGuided(pl, "Entraînement terminé", () => trainDone(l, min)); };
+  };
+  const close = () => { $("#sheet").onclick = null; $("#modal").classList.remove("on"); };
+  $("#modal").classList.add("on"); $("#modal").onclick = e => { if (e.target.id === "modal") close(); };
+  $("#sheet").onclick = e => { const w = e.target.closest("[data-w]"), m = e.target.closest("[data-m]"); if (!w && !m) return; if (w) who = w.dataset.w; else min = +m.dataset.m; draw(); };
+  draw();
+}
+function trainDone(l, min) {
+  confirmSheet("Entraînement terminé", `L'enregistrer dans ton École ? Pense ensuite à cocher les objectifs atteints sur « ${l.name} ».`, "Enregistrer", async () => {
+    E().sessions = [...(E().sessions || []), { date: isoDate(new Date()), l: l.id, min }].slice(-200);
+    await saveEcole(); toast("Entraînement enregistré"); location.hash === "#lecon-" + l.id ? $("#lc-goals")?.scrollIntoView({ block: "center" }) : (location.hash = "#lecon-" + l.id);
+  });
+}
+
 
 /* ------------------------------------------------------------------ RAPPELS (notifications) */
 // L'appli calcule les rappels des 8 prochains jours et les dépose dans Firebase ;
@@ -2556,7 +2779,8 @@ function resultSheet(r = {}) {
     const c = S.comp; const pts = num($("#r-pts").value) ?? baremePts($("#r-c").value, +$("#r-pl").value, +$("#r-n").value);
     if (!$("#r-d").value || pts == null) { toast("Il manque la date ou les points"); return false; }
     const item = { id: r.fromUpcoming || !r.id ? "r" + Date.now() : r.id, date: $("#r-d").value, cat: $("#r-c").value, pairs: +$("#r-n").value || null, place: +$("#r-pl").value || null, pts,
-      name: $("#r-nm").value.trim() || $("#r-c").value, partner: $("#r-pa").value.trim(), matches: $("#r-m").value.trim().toUpperCase(), estimated: true };
+      name: $("#r-nm").value.trim() || $("#r-c").value, partner: $("#r-pa").value.trim(), matches: $("#r-m").value.trim().toUpperCase() };
+    const isNew = r.fromUpcoming || !r.id; if (isNew || r.estimated || pts !== r.pts) item.estimated = true; if (!isNew && r.evId) item.evId = r.evId;
     c.results = c.results.filter(x => x.id !== item.id); c.results.push(item);
     if (r.fromUpcoming) { c.upcoming = c.upcoming.filter(x => x.id !== r.id); if (r.evId) item.evId = r.evId; }
     await saveComp(); toast("Résultat enregistré");
@@ -2580,7 +2804,7 @@ function syncHtml() {
     <button class="btn primary block" id="sy-in" type="button">Se connecter</button>`;
 }
 async function newCycle() {
-  S.settings = { startDate: isoDate(mondayOf(new Date())), tournamentWeeks: [], cycle: cycleNo() + 1 };
+  S.settings = { ...S.settings, startDate: isoDate(mondayOf(new Date())), tournamentWeeks: [], cycle: cycleNo() + 1 };
   await Store.set("settings", S.settings).catch(() => {}); toast("Cycle " + cycleNo() + " lancé"); location.hash = "#accueil"; route();
 }
 
@@ -2589,6 +2813,7 @@ function renderSettings() {
   const opts = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${wi && wi.cw === i + 1 ? "selected" : ""}>Semaine ${i + 1}${(i + 1) % 4 === 0 ? " (allégée)" : ""}</option>`).join("");
   app.innerHTML = `
   <div class="stack">
+    <a class="back" href="#accueil">‹ Semaine</a>
     <h1>Réglages</h1>
     ${themesHtml()}
     <label class="fld" for="set-week">Cette semaine, je suis en
@@ -2605,7 +2830,7 @@ function renderSettings() {
     <h2 style="margin-top:12px">Nouveau cycle</h2>
     <p class="small muted" style="margin:0">Tu es au cycle ${cycleNo()}. Repars en semaine 1 aujourd'hui : un cycle sur deux, quelques exercices changent. Historique et charges conservés.</p>
     <button class="btn ghost block" id="set-restart" type="button">Lancer le cycle ${cycleNo() + 1}</button>
-    <h2 style="margin-top:12px">Rappels</h2>
+    <h2 style="margin-top:12px">Conseils de charge</h2>
     <div class="notice info small">Charge : garde 1 à 2 répétitions en réserve. Chaque semaine, +1 répétition ou un peu de charge si la technique reste propre. Douleur au coude, à l'épaule ou au genou plus de 10 jours : on allège et on consulte.</div>
     <h2 style="margin-top:12px">Sauvegarde</h2>
     <p class="small muted" style="margin:0">Tes données sont sur ce téléphone. Copie la sauvegarde de temps en temps (dans Notes par exemple) pour pouvoir la restaurer.</p>
@@ -2615,7 +2840,7 @@ function renderSettings() {
     <p class="sync">${Store.mode === "db" ? "Sauvegardé sur ton compte, sur tous tes appareils." : "Données sur cet appareil uniquement."}</p>
   </div>`;
   $("#bk-copy").onclick = async () => {
-    const data = JSON.stringify({ v: 1, settings: S.settings, tests: S.tests, logs: S.logs.map(({ _id, ...l }) => ({ ...l, _id })), current: S.current, comp: S.comp, padel: S.padel, weights: S.weights, journal: S.journal, extras: S.extras, health: S.health });
+    const data = JSON.stringify({ v: 1, settings: S.settings, tests: S.tests, logs: S.logs.map(({ _id, ...l }) => ({ ...l, _id })), current: S.current, comp: S.comp, padel: S.padel, weights: S.weights, journal: S.journal, extras: S.extras, health: S.health, ecole: S.ecole });
     try { await navigator.clipboard.writeText(data); toast("Sauvegarde copiée"); }
     catch (e) { $("#bk-in").value = data; $("#bk-in").select(); toast("Copie-la depuis le champ"); }
   };
@@ -2623,7 +2848,7 @@ function renderSettings() {
     let d; try { d = JSON.parse($("#bk-in").value); } catch (e) { toast("Sauvegarde illisible"); return; }
     if (!d || !d.settings) { toast("Sauvegarde illisible"); return; }
     confirmSheet("Restaurer cette sauvegarde ?", "Elle remplace les données actuelles de l'appli.", "Restaurer", async () => {
-      Store.lsSet("settings", d.settings); Store.lsSet("tests", d.tests || {}); Store.lsSet("logs", d.logs || []); Store.lsSet("current", d.current || null); if (d.comp) Store.lsSet("comp", d.comp); if (d.padel) Store.lsSet("padel", d.padel); if (d.weights) Store.lsSet("weights", d.weights); if (d.journal) Store.lsSet("journal", d.journal); if (d.extras) Store.lsSet("extras", d.extras); if (d.health) Store.lsSet("health", d.health);
+      Store.lsSet("settings", d.settings); Store.lsSet("tests", d.tests || {}); Store.lsSet("logs", d.logs || []); Store.lsSet("current", d.current || null); if (d.comp) Store.lsSet("comp", d.comp); if (d.padel) Store.lsSet("padel", d.padel); if (d.weights) Store.lsSet("weights", d.weights); if (d.journal) Store.lsSet("journal", d.journal); if (d.extras) Store.lsSet("extras", d.extras); if (d.health) Store.lsSet("health", d.health); if (d.ecole) Store.lsSet("ecole", d.ecole);
       if (Store.mode === "db") await Store.upload().catch(() => {});
       location.reload();
     });
@@ -2643,7 +2868,7 @@ function renderSettings() {
   bindThemes(); bindHealthSettings();
   const po = $("#push-on"); if (po) po.onclick = () => enablePush();
   const pt = $("#push-test"); if (pt) pt.onclick = () => { Store.lsSet("pushTest", Date.now() + 30000); syncReminders(); toast("Test programmé : il arrive d'ici 15 min max"); };
-  const lo = $("#sy-out"); if (lo) lo.onclick = () => confirmSheet("Se déconnecter ?", "Tes données restent sur ton compte et sur ce téléphone.", "Se déconnecter", async () => { await Store.auth.signOut(); location.reload(); });
+  const lo = $("#sy-out"); if (lo) lo.onclick = () => confirmSheet("Se déconnecter ?", "Tes données restent sur ton compte et sur ce téléphone.", "Se déconnecter", async () => { await Store.auth.signOut(); Store.lsSet("acct", null); Store.lsSet("pending", null); location.reload(); });
 }
 
 /* ------------------------------------------------------------------ EXTRAS : thèmes, carte joueur, réflexes, raquettes */
@@ -3025,9 +3250,17 @@ function jvList() {
 $("#jv").addEventListener("click", e => { if (e.target.closest('[data-jv="close"]')) closeJump(); });
 
 window.addEventListener("hashchange", route);
+let reconnecting = false;
+async function reconnect() {
+  if (Store.mode === "db" || !Store.user || !Store.base || reconnecting) return;
+  reconnecting = true;
+  try { await Store.connect(); toast("Synchro rétablie"); } catch (e) {} finally { reconnecting = false; }
+}
+window.addEventListener("online", reconnect);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) return;
   if (T.h) tick();
+  reconnect();
   // Retour du raccourci « Pas » (ou appli rouverte) : compteur de pas et tournois des mimichats à jour
   refreshSteps().then(ch => { const h = (location.hash || "#accueil").slice(1); if (ch && h === "accueil" && !$("#modal").classList.contains("on")) renderHome(); }).catch(() => {});
   if (typeof pullTournaments === "function") pullTournaments().catch(() => {});
@@ -3052,14 +3285,11 @@ try { applyTheme((JSON.parse(localStorage.getItem("padelapp2:extras")) || {}).th
     Store.lsSet("seedA2", true);
   }
   try {
-    const [settings, current, tests, logs] = await Promise.all([Store.get("settings"), Store.get("current"), Store.get("tests"), Store.logs()]);
-    S.padel = (await Store.get("padel")) || [];
-    S.weights = (await Store.get("weights")) || [];
-    S.journal = (await Store.get("journal")) || [];
-    S.extras = (await Store.get("extras")) || {};
-    S.health = (await Store.get("health")) || {};
-    S.steps = Store.mode === "db" ? (await Store.get("steps")) || {} : {};
-    S.comp = (await Store.get("comp")) || seedComp(); if (!(await Store.get("comp"))) Store.set("comp", S.comp);
+    const [settings, current, tests, logs, padel, weights, journal, extras, health, ecole, steps, comp] = await Promise.all([
+      ...["settings", "current", "tests"].map(k => Store.get(k)), Store.logs(),
+      ...["padel", "weights", "journal", "extras", "health", "ecole"].map(k => Store.get(k)), Store.mode === "db" ? Store.get("steps") : null, Store.get("comp")]);
+    S.padel = padel || []; S.weights = weights || []; S.journal = journal || []; S.extras = extras || {}; S.health = health || {}; S.ecole = ecole || {}; S.steps = steps || {};
+    S.comp = comp || seedComp(); if (!comp) Store.set("comp", S.comp);
     S.settings = settings; S.current = current; S.tests = tests || {}; S.logs = logs || [];
   } catch (e) { if (Store.mode === "db") S.loadError = true; }
   S.extras = S.extras || {}; applyTheme(); checkUnlocks(true);
