@@ -369,6 +369,7 @@ label.fld { min-width: 0; display: flex; flex-direction: column; gap: 6px; font-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="ecole.js"></script>
+<script src="coups.js"></script>
 <script src="ravito.js"></script>
 <script>
 "use strict";
@@ -1024,6 +1025,8 @@ function route() {
   if (h === "reglages") { setTab("accueil"); return renderSettings(); }
   if (h === "ecole") { setTab(h); return renderEcole(); }
   if (h === "ravito" || h.startsWith("ravito-")) { setTab("accueil"); return renderRavito(h.slice(7)); }
+  if (h === "coups") { setTab("ecole"); return renderCoups(); }
+  if (h.startsWith("coup-")) { setTab("ecole"); return renderCoup(h.slice(5)); }
   if (h.startsWith("lecon-")) { setTab("ecole"); return renderLesson(h.slice(6)); }
   setTab("accueil"); renderHome();
 }
@@ -1894,6 +1897,7 @@ function renderEcole() {
   const day = Math.floor(parseISO(isoDate(new Date())).getTime() / DAY); let tip = day % TIPS.length;
   app.innerHTML = `<div class="stack">
     <h1>École</h1>
+    ${ecoleSeg("p")}
     ${c ? `<section class="week-head">
       <div class="eyebrow">Ta leçon du moment</div>
       <h2 style="margin-top:6px;font-size:28px">${esc(c.l.name)}</h2>
@@ -1934,6 +1938,13 @@ function courtSvg(c) {
 
 const WHO = { 1: "Seul sur le terrain", 2: "À deux", 4: "À quatre", M: "À la maison" };
 const DET = [["eyes", "👀", "Ton regard"], ["feet", "👣", "Tes jambes"], ["hand", "✋", "Ta prise et ton bras"], ["place", "📍", "Ton placement"], ["head", "💭", "Dans ta tête"]];
+const vidsHtml = vids => `<div class="stack" style="gap:8px" id="lc-vids">${vids.map(([v, t, by, note]) => `<button class="vid" type="button" data-v="${v}"><span class="vthumb" style="background-image:url(https://i.ytimg.com/vi/${v}/mqdefault.jpg)"></span><span><b>${esc(t)}</b>${by || note ? `<span class="small muted" style="display:block">${esc([by, note].filter(Boolean).join(" · "))}</span>` : ""}</span></button>`).join("")}</div>`;
+function bindVids() {
+  // La vidéo ne se charge que si tu la touches
+  $("#lc-vids").onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; const v = b.dataset.v, d = document.createElement("div"); d.className = "vplay";
+    d.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v}?playsinline=1&rel=0&autoplay=1" title="${esc(b.querySelector("b").textContent)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="btn sm ghost" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">Ouvrir dans YouTube ›</a>`;
+    b.replaceWith(d); };
+}
 function renderLesson(id) {
   const l = lessonOf(id); if (!l) { location.hash = "#ecole"; return; }
   const D = DETAILS[l.id];
@@ -1949,13 +1960,14 @@ function renderLesson(id) {
     <h2 style="margin-top:6px">Les détails qui changent tout</h2>
     <div class="ex">${DET.map(([k, ic, t]) => `<div class="det"><i aria-hidden="true">${ic}</i><div><b>${t}</b><div style="font-size:15px">${esc(D[k])}</div></div></div>`).join("")}</div>
     <h2 style="margin-top:6px">En vidéo</h2>
-    <div class="stack" style="gap:8px" id="lc-vids">${D.vids.map(([v, t, by, note]) => `<button class="vid" type="button" data-v="${v}"><span class="vthumb" style="background-image:url(https://i.ytimg.com/vi/${v}/mqdefault.jpg)"></span><span><b>${esc(t)}</b>${by || note ? `<span class="small muted" style="display:block">${esc([by, note].filter(Boolean).join(" · "))}</span>` : ""}</span></button>`).join("")}</div>
+    ${vidsHtml(D.vids)}
     <a class="small muted" href="${yt(l.video)}" target="_blank" rel="noopener" style="padding:4px 0">Chercher d'autres vidéos sur YouTube ›</a>
     <h2 style="margin-top:6px">Les erreurs fréquentes</h2>
     <div class="ex">${l.errors.map(([e, f], k) => `<div style="padding:11px 14px;${k ? "border-top:1px solid var(--line)" : ""}"><b>${esc(e)}</b><div class="small muted" style="margin-top:2px">${esc(f)}</div></div>`).join("")}</div>
     <h2 style="margin-top:6px">Exercices</h2>
     ${l.drills.map(([w, n, t]) => `<div class="ex" style="padding:12px 14px"><div class="row between" style="align-items:flex-start"><h3>${esc(n)}</h3><span class="chip" style="white-space:nowrap">${WHO[w]}</span></div><div style="font-size:15px;margin-top:6px">${esc(t)}</div></div>`).join("")}
     <div class="notice info small"><b>Trop dur ?</b> ${esc(D.easy)}<br><b>Trop facile ?</b> ${esc(D.hard)}</div>
+    ${(() => { const fs = FICHES.filter(f => f.l === l.id); return fs.length ? `<div class="stack" style="gap:8px"><h3>${fs.length > 1 ? "Les fiches de ces coups" : "La fiche du coup"}</h3>${fs.map(f => `<a class="btn block" href="#coup-${f.id}">${esc(f.n)}</a>`).join("")}</div>` : ""; })()}
     <button class="btn primary block" id="lc-train" type="button">Préparer un entraînement</button>
     <h2 style="margin-top:6px">Tes objectifs</h2>
     <div class="ex" style="padding:4px 14px" id="lc-goals">${l.goals.map((g, k) => { const on = !!E().goals?.[l.id]?.[k]; return `<button class="goal ${on ? "on" : ""}" data-g="${k}" type="button" aria-pressed="${on}"><span class="box">✓</span><span>${esc(g)}</span></button>`; }).join("")}</div>
@@ -1967,10 +1979,7 @@ function renderLesson(id) {
   </div>`;
   const state = () => { $("#lc-state").textContent = lessonDone(l) ? `Leçon validée le ${frDate(parseISO(E().done[l.id]))}` : "Coche un objectif quand tu y arrives deux séances de suite. Tout coché, la leçon est validée."; };
   state();
-  // La vidéo ne se charge que si tu la touches
-  $("#lc-vids").onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; const v = b.dataset.v, d = document.createElement("div"); d.className = "vplay";
-    d.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v}?playsinline=1&rel=0&autoplay=1" title="${esc(b.querySelector("b").textContent)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="btn sm ghost" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">Ouvrir dans YouTube ›</a>`;
-    b.replaceWith(d); };
+  bindVids();
   $("#lc-goals").onclick = e => { const b = e.target.closest("[data-g]"); if (!b) return;
     const all = E().goals = { ...(E().goals || {}) }, g = all[l.id] = [...(all[l.id] || [])], k = +b.dataset.g; g[k] = !g[k];
     for (let x = 0; x < l.goals.length; x++) g[x] = !!g[x];
