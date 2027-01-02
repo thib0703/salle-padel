@@ -1,5 +1,5 @@
 // Service worker : appli hors ligne + notifications de rappel.
-const CACHE = "salle-padel-v34";
+const CACHE = "salle-padel-v35";
 const FILES = ["./", "index.html", "ecole.js", "coups.js", "ravito.js", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {

@@ -5,7 +5,7 @@
    plus  : objets ajoutés   ·   moins : objets retirés de la liste
    meteo : froid | normal | chaud
    drink : boisson en cours   ·   drinks : boissons enregistrées
-   no    : aliments à éviter  ·   fav : recettes préférées   ·   mine : recettes perso */
+   no    : aliments à éviter  ·   have : aliments à la maison  ·   fav : recettes préférées   ·   mine : recettes perso */
 const RV = () => (S.ravito = S.ravito || {});
 function saveRavito() { return Store.set("ravito", S.ravito).catch(() => toast("Sauvegarde impossible")); }
 const METEO = [["froid", "🥶 Froid"], ["normal", "🌤️ Normal"], ["chaud", "🥵 Chaud"]];
@@ -23,7 +23,7 @@ const SAC = [
   ["sweat", "Sweat ou veste entre les matchs", 1], ["coupevent", "Couche chaude, bonnet, gants pour l'attente", 1, { w: "froid" }],
   ["serviette", "Serviette et poignets éponge", 1], ["casquette", "Casquette et lunettes de soleil", 1, { w: "chaud" }], ["douche", "Affaires de douche et claquettes", 1, { t: 1 }],
   ["boisson", "Ta boisson de l'effort", 2], ["eau", "Une bouteille d'eau à part", 2], ["fruits", "Bananes et compotes à boire", 2, { t: 1 }],
-  ["barres", "Pain d'épices ou barres de céréales", 2, { t: 1 }], ["repas", "Sandwich, riz ou pâtes froides", 2, { t: 1 }],
+  ["barres", "Pâtes de fruits ou barres de céréales", 2, { t: 1 }], ["repas", "Sandwich, riz ou pâtes froides", 2, { t: 1 }],
   ["shaker", "Shake de récup", 2, { t: 1 }], ["glace", "Sac isotherme et pains de glace", 2, { t: 1 }],
   ["elast", "Élastique léger pour l'échauffement", 3], ["pans", "Pansements anti-ampoules et strap", 3], ["solaire", "Crème solaire", 3, { w: "chaud" }],
   ["tel", "Téléphone chargé et batterie", 4], ["licence", "Numéro de licence et pièce d'identité", 4, { t: 1 }], ["adresse", "Adresse du club et heure de convocation", 4, { t: 1 }], ["paie", "De quoi payer l'inscription", 4, { t: 1 }]
@@ -179,30 +179,114 @@ const JOURS = [["veille", "Veille de tournoi"], ["tournoi", "Tournoi"], ["match"
 const REPAS = {
   veille: [[null, "Midi et soir", "Des féculents à chaque repas : pâtes, riz ou pommes de terre, avec du poulet, du poisson ou des œufs."], [null, "Ce soir", "Rien de nouveau, de très gras ou de très épicé, et pas d'alcool."], [null, "Avant de dormir", "Prépare ta boisson, mets-la au frigo et boucle ton sac."]],
   tournoi: [[180, "3 h avant", "Un vrai repas facile à digérer : pain, riz ou avoine, un yaourt ou des œufs, un fruit. Peu de gras.", "avant"], [60, "1 h avant", "Une banane, une compote ou un smoothie léger.", "juste"], [0, "Pendant", "Quelques gorgées de ta boisson à chaque changement de côté."],
-    [null, "Moins d'1 h entre deux matchs", "Compote, banane ou pain d'épices, et ta boisson.", "juste"], [null, "Plus de 2 h entre deux matchs", "Un sandwich au jambon ou au poulet, ou du riz ou des pâtes froides."], [null, "Dans l'heure après le dernier match", "Un shake de récup, puis un vrai repas.", "recup"]],
+    [null, "Moins d'1 h entre deux matchs", "Compote, banane ou pâte de fruits, et ta boisson.", "juste"], [null, "Plus de 2 h entre deux matchs", "Un sandwich au jambon ou au poulet, ou du riz ou des pâtes froides."], [null, "Dans l'heure après le dernier match", "Un shake de récup, puis un vrai repas.", "recup"]],
   match: [[120, "2 h avant", "Un repas léger ou une collation : tartines, fruit, yaourt.", "avant"], [45, "45 min avant", "Une banane si tu as faim.", "juste"], [0, "Pendant", "De l'eau, ou ta boisson si ça dure plus d'1 h."], [null, "Après", "Un shake, ou directement un repas avec féculents et protéines.", "recup"]],
   salle: [[null, "1 à 2 h avant", "Une collation : banane, tartine ou smoothie.", "avant"], [null, "Pendant", "De l'eau suffit."], [null, "Après", "Un shake de récup si le repas est loin, sinon un repas complet.", "recup"]],
   repos: [[null, "À chaque repas", "Une source de protéines (œufs, poisson, viande, légumineuses) et des légumes."], [null, "Féculents", "Selon ta faim, sans les supprimer : ils rechargent tes muscles."], [null, "Boisson", "De l'eau. Garde la boisson sucrée pour le terrain."]]
 };
 const MOMENTS = [["avant", "2 à 3 h avant"], ["juste", "Juste avant"], ["recup", "Récup"], ["repos", "Repos et veille"]];
-const ALIM = { banane: "Banane", avoine: "Flocons d'avoine", lait: "Lait", skyr: "Skyr ou fromage blanc", rouges: "Fruits rouges surgelés", mangue: "Mangue", orange: "Jus d'orange", pomme: "Pomme", dattes: "Dattes", cacao: "Cacao", cacah: "Beurre de cacahuète", whey: "Whey", epinard: "Épinards" };
-const REMPL = { lait: "Boisson d'avoine ou de soja", skyr: "Yaourt au soja" };
-// i : [aliment ou "", quantité, unité, nom si pas dans ALIM, facultatif]
-const RECETTES = [
-  { id: "matin", m: "avant", n: "Petit-déj de tournoi", why: "Il tient au ventre sans peser.", i: [["banane", 1, ""], ["avoine", 50, "g"], ["lait", 250, "ml"], ["", 1, "c. à café", "Miel"], ["", 1, "pincée", "Sel"]], how: "Mixe d'abord l'avoine seule 20 s, ajoute le reste et mixe 45 s." },
-  { id: "choco", m: "avant", n: "Banane, cacao, avoine", why: "Le goût d'un dessert, l'énergie d'un repas léger.", i: [["banane", 1, ""], ["avoine", 40, "g"], ["lait", 250, "ml"], ["cacao", 1, "c. à café"]], how: "Tout dans le blender, 45 s. Laisse reposer 5 min : l'avoine épaissit." },
-  { id: "mangue", m: "avant", n: "Mangue, orange, avoine", why: "Sans lait, plus digeste si ton ventre se noue avant de jouer.", i: [["mangue", 150, "g"], ["avoine", 40, "g"], ["orange", 150, "ml"], ["", 100, "ml", "Eau"]], how: "Mixe l'avoine seule, puis tout le reste 45 s." },
-  { id: "express", m: "juste", n: "Banane orange express", why: "Du sucre rapide, très peu de gras et de fibres.", i: [["banane", 1, ""], ["orange", 200, "ml"], ["", 100, "ml", "Eau"], ["", 1, "pincée", "Sel"]], how: "Mixe 30 s. Bois-le par petites gorgées." },
-  { id: "dattes", m: "juste", n: "Dattes, pomme, gingembre", why: "Petit volume, facile à emporter entre deux matchs.", i: [["dattes", 2, ""], ["", 200, "ml", "Jus de pomme"], ["", 100, "ml", "Eau"], ["", 1, "pincée", "Gingembre"]], how: "Retire les noyaux, laisse tremper les dattes 5 min, puis mixe 1 min." },
-  { id: "compote", m: "juste", n: "Gourde entre deux matchs", why: "Liquide et douce : elle passe même sans faim.", i: [["", 100, "g", "Compote de pomme"], ["banane", .5, ""], ["", 200, "ml", "Eau"], ["", 1, "c. à café", "Miel"]], how: "Mixe 30 s et garde au frais jusqu'au dernier moment." },
-  { id: "rchoco", m: "recup", n: "Récup choco banane", why: "Des glucides et des protéines dans l'heure qui suit.", i: [["lait", 300, "ml"], ["banane", 1, ""], ["cacao", 1, "c. à soupe"], ["", 1, "c. à café", "Miel"], ["whey", 1, "dose", "", 1]], how: "Mixe 30 s. Tu peux y mettre ta créatine du jour." },
-  { id: "rrouge", m: "recup", n: "Fruits rouges et skyr", why: "Frais et acidulé, parfait après un match au chaud.", i: [["skyr", 200, "g"], ["rouges", 150, "g"], ["banane", 1, ""], ["lait", 100, "ml"], ["", 1, "c. à café", "Miel"]], how: "Lait au fond, fruits par-dessus, mixe 1 min." },
-  { id: "rcacah", m: "recup", n: "Cacahuète après la salle", why: "Plus costaud : à garder pour les séances de muscu.", i: [["lait", 300, "ml"], ["banane", 1, ""], ["cacah", 1, "c. à soupe"], ["avoine", 30, "g"], ["whey", 1, "dose", "", 1]], how: "Mixe l'avoine seule, puis tout le reste 45 s." },
-  { id: "vert", m: "repos", n: "Vert léger", why: "Une façon simple d'ajouter des légumes un jour calme.", i: [["epinard", 1, "poignée"], ["pomme", 1, ""], ["skyr", 150, "g"], ["", 150, "ml", "Eau"]], how: "Épinards et eau d'abord, 30 s, puis le reste 45 s." },
-  { id: "baies", m: "repos", n: "Bol de fruits rouges", why: "Une collation rassasiante, à manger à la cuillère.", i: [["rouges", 150, "g"], ["skyr", 150, "g"], ["lait", 80, "ml"], ["", 1, "c. à café", "Graines de chia"]], how: "Mixe 45 s. Moins de lait pour une texture de glace." },
-  { id: "soir", m: "repos", n: "Banane cannelle du soir", why: "Pour la veille : doux, avec un supplément de glucides.", i: [["banane", 1, ""], ["lait", 250, "ml"], ["avoine", 30, "g"], ["", 1, "pincée", "Cannelle"], ["", 1, "c. à café", "Miel"]], how: "Mixe 45 s. Tu peux le faire tiédir." }
+// Aliments, rangés par rayon (sert à « je n'aime pas » et à « ce que j'ai »)
+const PLACARD = [
+  ["Fruits", { banane: "Banane", rouges: "Fruits rouges (frais ou surgelés)", citron: "Citron", mangue: "Mangue", pomme: "Pomme", poire: "Poire", peche: "Pêche ou nectarine", ananas: "Ananas", kiwi: "Kiwi", pasteque: "Melon ou pastèque", abricot: "Abricot", dattes: "Dattes" }],
+  ["Frais", { lait: "Lait", skyr: "Skyr ou fromage blanc", yaourt: "Yaourt nature", vegetal: "Boisson végétale" }],
+  ["Jus et compote", { orange: "Jus d'orange", jpomme: "Jus de pomme", jraisin: "Jus de raisin", compote: "Compote de pomme" }],
+  ["Placard", { avoine: "Flocons d'avoine", miel: "Miel", cacao: "Cacao", cacah: "Beurre de cacahuète", amande: "Purée ou poudre d'amande", coco: "Lait de coco", whey: "Whey", chia: "Graines de chia", vanille: "Extrait de vanille", menthe: "Menthe", gingembre: "Gingembre" }]
 ];
-let mJour = null, mMom = null, mPort = 1;
+const ALIM = Object.assign({}, ...PLACARD.map(x => x[1]));
+const BASE = { eau: "Eau", sel: "Sel", glacons: "Glaçons" };           // toujours considérés comme disponibles
+const SOFT = ["miel", "chia", "vanille", "menthe", "gingembre"];        // la recette marche aussi sans
+const REMPL = { lait: "Boisson d'avoine ou de soja", skyr: "Yaourt au soja", yaourt: "Yaourt au soja" };
+const ALT = { lait: ["vegetal"], vegetal: ["lait"], skyr: ["yaourt"], yaourt: ["skyr"] }; // interchangeables
+// Ingrédients : « aliment quantité unité », séparés par des virgules ; « ? » à la fin = facultatif
+const ing = s => s.split(", ").map(x => { const o = x.endsWith(" ?"), [k, q, ...u] = (o ? x.slice(0, -2) : x).split(" "); return [k, +q, u.join(" "), "", o ? 1 : 0]; });
+const RECETTES = [
+  // 2 à 3 h avant : de l'énergie qui tient
+  ["arouge", "avant", "Fruits rouges, banane, avoine", "Le goût acidulé, l'énergie d'un repas léger.", "rouges 100 g, banane 1, avoine 40 g, lait 250 ml, miel 1 c. à café", "Mixe d'abord l'avoine seule 20 s, ajoute le reste et mixe 1 min."],
+  ["acitron", "avant", "Façon tarte au citron", "Crémeux et citronné, il cale sans peser.", "skyr 150 g, banane 1, avoine 40 g, citron 2 c. à soupe, miel 1 c. à soupe, eau 120 ml", "Mixe l'avoine seule 20 s, ajoute le reste sauf le citron, mixe 45 s, puis termine avec le citron."],
+  ["matin", "avant", "Petit-déj de tournoi", "Simple et facile à digérer.", "banane 1, avoine 50 g, lait 250 ml, miel 1 c. à café, sel 1 pincée", "Mixe d'abord l'avoine seule 20 s, ajoute le reste et mixe 45 s."],
+  ["mangue", "avant", "Mangue, citron, avoine", "Sans lait, si ton ventre se noue avant de jouer.", "mangue 150 g, avoine 40 g, orange 150 ml, citron 1 c. à soupe, eau 100 ml", "Mixe l'avoine seule, puis tout le reste 45 s."],
+  ["choco", "avant", "Banane, cacao, avoine", "Le goût d'un dessert, l'énergie d'un repas léger.", "banane 1, avoine 40 g, lait 250 ml, cacao 1 c. à café", "Tout dans le blender, 45 s. Laisse reposer 5 min : l'avoine épaissit."],
+  ["apoire", "avant", "Poire, avoine, vanille", "Très doux, sans acidité.", "poire 1, avoine 40 g, lait 200 ml, vanille 1 c. à café, miel 1 c. à café", "Épluche la poire. Mixe l'avoine seule 20 s, puis tout le reste 1 min."],
+  ["acheese", "avant", "Façon cheesecake fruits rouges", "Crémeux, avec les fruits rouges et le citron ensemble.", "skyr 150 g, rouges 120 g, avoine 40 g, citron 1 c. à soupe, miel 1 c. à soupe, eau 120 ml", "Mixe l'avoine seule 20 s, ajoute le reste et mixe 1 min."],
+  ["apeche", "avant", "Pêche, yaourt, avoine", "L'option d'été, fraîche et douce.", "peche 2, yaourt 125 g, avoine 40 g, orange 100 ml, miel 1 c. à café", "Retire les noyaux. Mixe l'avoine seule, puis tout le reste 1 min."],
+  ["acrumble", "avant", "Crumble pomme citron", "Le goût du crumble, sans four.", "compote 150 g, avoine 40 g, yaourt 125 g, citron 1 c. à soupe, vanille 1 c. à café, eau 50 ml", "Mixe l'avoine seule 20 s, ajoute le reste et mixe 30 s."],
+  ["amande", "avant", "Banane, dattes, amande", "Pour les jours où tu joues tard : garde 3 h avant le match.", "banane 1, dattes 2, amande 1 c. à soupe, avoine 30 g, lait 250 ml", "Retire les noyaux. Mixe les dattes et le lait 30 s, puis tout le reste 45 s."],
+  ["aabri", "avant", "Abricot, banane, avoine", "Un petit-déj à boire qui sent l'été.", "abricot 3, banane 1, avoine 40 g, lait 200 ml, miel 1 c. à café", "Retire les noyaux. Mixe l'avoine seule, puis tout le reste 1 min."],
+  // Juste avant : du sucre rapide, presque pas de gras ni de fibres
+  ["jcitron", "juste", "Citronnade à la banane", "Du sucre rapide, très peu de gras et de fibres.", "banane 1, citron 2 c. à soupe, miel 1 c. à soupe, eau 250 ml, sel 1 pincée", "Mixe 30 s. Bois-la par petites gorgées."],
+  ["jrouge", "juste", "Pomme, fruits rouges, citron", "Léger et frais, juste assez de fruits rouges pour le goût.", "jpomme 200 ml, rouges 60 g, citron 1 c. à soupe, eau 100 ml", "Mixe 1 min, puis passe-le au tamis : les pépins sont lourds à digérer avant de jouer."],
+  ["express", "juste", "Banane, orange, citron", "Prêt en 1 minute quand tu es à la bourre.", "banane 1, orange 200 ml, citron 1 c. à soupe ?, eau 100 ml, sel 1 pincée", "Mixe 30 s. Bois-le par petites gorgées."],
+  ["dattes", "juste", "Dattes, pomme, citron", "Petit volume, facile à emporter entre deux matchs.", "dattes 2, jpomme 200 ml, citron 1 c. à soupe, eau 100 ml", "Retire les noyaux, laisse tremper les dattes 5 min, puis mixe 1 min."],
+  ["compote", "juste", "Gourde entre deux matchs", "Liquide et douce : elle passe même sans faim.", "compote 100 g, banane 0.5, eau 200 ml, miel 1 c. à café", "Mixe 30 s et garde au frais jusqu'au dernier moment."],
+  ["jpast", "juste", "Pastèque citron", "Presque que de l'eau : parfait quand il fait chaud.", "pasteque 250 g, citron 1 c. à soupe, miel 1 c. à soupe, sel 1 pincée", "Retire les pépins, mixe 30 s et bois bien frais."],
+  ["jraisin", "juste", "Raisin, banane", "Le plus sucré de la liste, à boire en petite quantité.", "jraisin 200 ml, banane 0.5, eau 150 ml, sel 1 pincée", "Mixe 30 s. Bois-en la moitié, garde le reste pour la pause."],
+  ["jmangue", "juste", "Mangue citron à l'eau", "Doux et sans lait.", "mangue 100 g, citron 1 c. à soupe, miel 1 c. à café, eau 250 ml, sel 1 pincée", "Mixe 45 s. Allonge avec un peu d'eau si c'est épais."],
+  ["jcompcit", "juste", "Compote citron à boire", "Deux ingrédients du placard, aucun fruit à couper.", "compote 150 g, citron 1 c. à soupe, eau 150 ml, miel 1 c. à café", "Mixe 20 s, verse dans une gourde."],
+  ["jpeche", "juste", "Pêche, pomme", "Léger, sans acidité.", "peche 1, jpomme 200 ml, eau 50 ml, sel 1 pincée", "Épluche la pêche, retire le noyau, mixe 45 s."],
+  // Récup : glucides + protéines
+  ["rrouge", "recup", "Fruits rouges, citron et skyr", "Frais et acidulé, parfait après un match au chaud.", "skyr 200 g, rouges 150 g, banane 1, citron 1 c. à soupe, eau 100 ml, miel 1 c. à café", "Eau et skyr au fond, fruits par-dessus, mixe 1 min."],
+  ["rcitron", "recup", "Récup citron mangue", "Les protéines du skyr et le sucre des fruits.", "skyr 200 g, mangue 150 g, citron 2 c. à soupe, miel 1 c. à soupe, eau 100 ml", "Mixe 45 s, goûte, et rajoute du citron si tu l'aimes bien acide."],
+  ["rforet", "recup", "Choco fruits rouges", "Comme une forêt-noire, version récup.", "lait 300 ml, rouges 120 g, banane 1, cacao 1 c. à soupe, miel 1 c. à café, whey 1 dose ?", "Mixe 1 min. Tu peux y mettre ta créatine du jour."],
+  ["rchoco", "recup", "Récup choco banane", "Des glucides et des protéines dans l'heure qui suit.", "lait 300 ml, banane 1, cacao 1 c. à soupe, miel 1 c. à café, whey 1 dose ?", "Mixe 30 s. Tu peux y mettre ta créatine du jour."],
+  ["rcacah", "recup", "Cacahuète après la salle", "Plus costaud : à garder pour les séances de muscu.", "lait 300 ml, banane 1, cacah 1 c. à soupe, avoine 30 g, whey 1 dose ?", "Mixe l'avoine seule, puis tout le reste 45 s."],
+  ["rlassi", "recup", "Lassi mangue", "Comme au resto indien, avec une pointe de citron.", "yaourt 250 g, mangue 150 g, lait 100 ml, citron 1 c. à café, miel 1 c. à café", "Mixe 45 s et sers bien frais."],
+  ["rpeche", "recup", "Pêche melba", "Pêche, fruits rouges, vanille.", "skyr 200 g, peche 1, rouges 100 g, lait 100 ml, vanille 1 c. à café, miel 1 c. à café", "Retire le noyau, mixe 1 min."],
+  ["rcoco", "recup", "Coco, citron, banane", "Le côté vacances. Plus riche, plutôt après la salle.", "skyr 200 g, coco 80 ml, banane 1, citron 2 c. à soupe, eau 80 ml, miel 1 c. à café", "Mixe 45 s avec le citron en dernier."],
+  ["rsnick", "recup", "Cacao cacahuète", "Le goût d'une barre chocolatée.", "lait 300 ml, banane 1, cacao 1 c. à soupe, cacah 1 c. à soupe, sel 1 pincée, whey 1 dose ?", "Mixe 45 s. Banane congelée = texture milk-shake."],
+  ["rpoire", "recup", "Poire choco", "Une poire Belle-Hélène à boire.", "lait 250 ml, skyr 100 g, poire 1, cacao 1 c. à soupe, miel 1 c. à café", "Épluche la poire, mixe 1 min."],
+  ["rsimple", "recup", "Banane, lait, miel", "Trois ingrédients, prêt en 2 minutes.", "lait 350 ml, banane 1, miel 1 c. à soupe, whey 1 dose ?", "Mixe 30 s. Tu peux y mettre ta créatine du jour."],
+  ["rabri", "recup", "Abricot, skyr, amande", "Doux et crémeux.", "skyr 200 g, abricot 4, amande 1 c. à soupe, lait 100 ml, miel 1 c. à café", "Retire les noyaux, mixe 1 min."],
+  // Repos et veille
+  ["baies", "repos", "Bol fruits rouges citron", "Une collation rassasiante, à manger à la cuillère.", "rouges 150 g, skyr 200 g, citron 1 c. à soupe, miel 1 c. à café, chia 1 c. à café", "Mixe 45 s. Trop épais ? Ajoute un peu d'eau."],
+  ["sorbet", "repos", "Sorbet minute fruits rouges", "Un vrai dessert glacé, juste avec des fruits.", "rouges 200 g, banane 1, citron 2 c. à soupe, miel 1 c. à café", "Prends des fruits rouges encore surgelés. Mixe par à-coups en raclant les bords, et mange-le tout de suite."],
+  ["frais", "repos", "Pomme, citron, menthe", "Léger et très frais pour un jour calme.", "pomme 1, skyr 150 g, citron 2 c. à soupe, menthe 5 feuilles, eau 150 ml", "Coupe la pomme en morceaux sans les pépins, puis mixe tout 1 min."],
+  ["soir", "repos", "Banane vanille du soir", "Pour la veille : doux, avec un supplément de glucides.", "banane 1, lait 250 ml, avoine 30 g, vanille 1 c. à café, miel 1 c. à café", "Mixe 45 s. Tu peux le faire tiédir."],
+  ["slimo", "repos", "Limonade fruits rouges", "À la place d'un soda.", "rouges 120 g, citron 3 c. à soupe, miel 1 c. à soupe, eau 300 ml, glacons 4", "Mixe 1 min, passe au tamis si les pépins te gênent."],
+  ["snice", "repos", "Glace banane cacao", "Une glace sans sorbetière.", "banane 2, cacao 1 c. à soupe, lait 50 ml", "Coupe les bananes et congèle-les 3 h avant. Mixe par à-coups jusqu'à une texture de glace."],
+  ["sananas", "repos", "Ananas, citron, menthe", "Très frais, sans laitage.", "ananas 200 g, citron 1 c. à soupe, menthe 5 feuilles, eau 150 ml, glacons 4", "Mixe 1 min."],
+  ["skiwi", "repos", "Kiwi, pomme, citron", "Acidulé. Sans lait : le kiwi le rend amer.", "kiwi 2, jpomme 200 ml, citron 1 c. à soupe, miel 1 c. à café", "Épluche les kiwis et mixe 20 s seulement : trop mixés, les pépins deviennent amers."],
+  ["smousse", "repos", "Mousse citron au skyr", "Le dessert citron, prêt en 2 minutes.", "skyr 250 g, citron 3 c. à soupe, miel 2 c. à soupe, vanille 1 c. à café", "Mixe 30 s, laisse 1 h au frigo."],
+  ["spoirgin", "repos", "Poire, citron, gingembre", "Un petit coup de frais pour l'après-midi.", "poire 1, citron 2 c. à soupe, gingembre 1 pincée, eau 200 ml, miel 1 c. à café", "Épluche la poire, mixe 1 min."],
+  ["smilk", "repos", "Milk-shake fruits rouges", "Comme un vrai, sans la glace.", "lait 250 ml, rouges 150 g, yaourt 125 g, vanille 1 c. à café, miel 1 c. à soupe", "Mixe 1 min avec les fruits encore surgelés."],
+  ["sriche", "repos", "Cacahuète, pomme, avoine", "La veille d'un tournoi, si tu as encore faim le soir.", "pomme 1, cacah 1 c. à soupe, avoine 30 g, lait 250 ml, miel 1 c. à café", "Retire les pépins. Mixe l'avoine seule, puis tout le reste 1 min."]
+].map(([id, m, n, why, i, how]) => ({ id, m, n, why, i: ing(i), how }));
+
+/* --- « Avec ce que j'ai » : S.ravito.have = aliments cochés --- */
+const SYN = [ // mot écrit ou dicté → aliment (les expressions longues d'abord)
+  [/jus d ?e? ?(oranges?)/, "orange"], [/jus de pommes?/, "jpomme"], [/jus de raisins?/, "jraisin"], [/jus de citrons?|pulco/, "citron"], [/compotes?( de pommes?)?/, "compote"],
+  [/lait de coco|coco/, "coco"], [/(lait|boisson) (d |de )?(avoine|soja|amandes?|riz|noisettes?|vegetale?)/, "vegetal"], [/beurre de cacahuetes?|cacahuetes?|peanut butter/, "cacah"],
+  [/fromages? blancs?|skyrs?|petits? suisses?/, "skyr"], [/yaourts?|yogourts?/, "yaourt"], [/laits?/, "lait"], [/flocons?( d avoine)?|avoine/, "avoine"],
+  [/fruits? rouges?|fraises?|framboises?|myrtilles?|mures?|cassis|groseilles?|cerises?/, "rouges"], [/bananes?/, "banane"], [/citrons?( verts?)?/, "citron"], [/mangues?/, "mangue"],
+  [/pommes?(?! de terre)/, "pomme"], [/poires?/, "poire"], [/peches?|nectarines?|brugnons?/, "peche"], [/ananas/, "ananas"], [/kiwis?/, "kiwi"], [/melons?|pasteques?/, "pasteque"], [/abricots?/, "abricot"],
+  [/dattes?/, "dattes"], [/oranges?/, "orange"], [/miel/, "miel"], [/cacao|chocolat( en poudre)?/, "cacao"], [/amandes?/, "amande"], [/whey|proteines?( en poudre)?/, "whey"], [/chia/, "chia"], [/vanille/, "vanille"], [/menthe/, "menthe"], [/gingembre/, "gingembre"]
+].map(([r, k]) => [new RegExp("(^| )(" + r.source + ")(?= |$)"), k]);
+function lireAliments(txt) {
+  const ok = [], inconnus = [];
+  for (const part of txt.split(/[,;.\n+]|\set\s/)) {
+    let s = part.toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim(), vu = false;
+    for (const [r, k] of SYN) while (r.test(s)) { s = s.replace(r, " ").replace(/\s+/g, " ").trim(); ok.push(k); vu = true; }
+    if (!vu && s && !/^(eau|sel|glacons?)$/.test(s)) inconnus.push(part.trim());
+  }
+  return { ok: [...new Set(ok)], inconnus };
+}
+const noList = () => (RV().no || []).filter(k => ALIM[k]);
+const haveList = () => (RV().have || []).filter(k => ALIM[k] && !noList().includes(k));
+// L'aliment que tu as vraiment pour remplir ce rôle (lui-même ou un équivalent), sinon null
+const jai = (k, h) => BASE[k] || h.includes(k) ? k : (ALT[k] || []).find(a => h.includes(a)) || null;
+const manque = (r, h) => r.i.filter(([k, , , , o]) => !o && !SOFT.includes(k) && !jai(k, h)).map(x => x[0]);
+// Aucune recette complète : on compose un mix simple avec ce qui est coché
+function mixMaison(h) {
+  const Q = { banane: "banane 1", rouges: "rouges 120 g", mangue: "mangue 150 g", peche: "peche 1", poire: "poire 1", abricot: "abricot 3", pomme: "pomme 1", ananas: "ananas 150 g", kiwi: "kiwi 2", pasteque: "pasteque 200 g", compote: "compote 100 g" };
+  const fr = Object.keys(Q).filter(k => h.includes(k)).slice(0, 2); if (!fr.length) return null;
+  const acide = fr.some(k => ["kiwi", "ananas", "pasteque"].includes(k)), L = acide ? [] : ["skyr", "yaourt", "lait", "vegetal"].filter(k => h.includes(k)).slice(0, 1);
+  const jus = L.length ? [] : ["jpomme", "orange", "jraisin"].filter(k => h.includes(k)).slice(0, 1), p = fr.map(k => Q[k]);
+  if (L[0]) p.push(/skyr|yaourt/.test(L[0]) ? L[0] + " 150 g" : L[0] + " 250 ml"); if (jus[0]) p.push(jus[0] + " 150 ml");
+  if (!/lait|vegetal/.test(L[0] || "")) p.push("eau " + (jus[0] || L[0] ? 100 : 200) + " ml");
+  if (h.includes("avoine") && L.length) p.push("avoine 30 g");
+  if (h.includes("citron") && !/lait|vegetal/.test(L[0] || "")) p.push("citron 1 c. à soupe"); if (h.includes("miel")) p.push("miel 1 c. à café");
+  return { id: "mix", mix: 1, n: "Mix maison : " + fr.map(k => ALIM[k].replace(/ \(.*/, "").toLowerCase()).join(" et "), why: "Composé avec ce que tu as.", i: ing(p.join(", ")), how: "Retire peaux épaisses, noyaux et pépins. Mixe 1 min, goûte, et ajoute de l'eau si c'est trop épais." };
+}
+let mJour = null, mMom = null, mPort = 1, mHave = false;
 // Situation d'aujourd'hui : jour conseillé, heure de début et moment de recette
 function situation() {
   const today = isoDate(new Date()), pad = padelOn(today), now = new Date().getHours() * 60 + new Date().getMinutes();
@@ -222,14 +306,37 @@ function startOf(j, sit) {
   return null;
 }
 const hh = m => { m = (m + 1440) % 1440; return Math.floor(m / 60) + "h" + String(m % 60).padStart(2, "0"); };
-const recOk = r => (r.i || []).every(([k, , , , o]) => !k || o || !(RV().no || []).includes(k) || REMPL[k]);
+const recOk = r => (r.i || []).every(([k, , , , o]) => o || SOFT.includes(k) || !noList().includes(k) || REMPL[k]);
 function qte(q, u) { const v = q * mPort, n = Math.floor(v), t = v - n === .5 ? (n ? n + " " : "") + "½" : fmt(v); return t + (u ? " " + (v > 1 && /^(pincée|poignée|dose)$/.test(u) ? u + "s" : u) : ""); }
-function recHtml(r, open) {
-  const no = RV().no || [], fav = (RV().fav || []).includes(r.id);
-  const ing = r.i ? r.i.filter(([k, , , , o]) => !(o && no.includes(k))).map(([k, q, u, n, o]) => `<li>${esc(k ? (no.includes(k) ? REMPL[k] : ALIM[k]) : n)} : <b class="num">${qte(q, u)}</b>${o ? ` <span class="muted">(facultatif)</span>` : ""}</li>`).join("") : (r.txt || "").split("\n").filter(Boolean).map(l => `<li>${esc(l)}</li>`).join("");
-  return `<details class="ex rvr" data-r="${r.id}" ${open ? "open" : ""}><summary><span><b>${esc(r.n)}</b>${r.why ? `<span class="small muted" style="display:block">${esc(r.why)}</span>` : `<span class="small muted" style="display:block">Ta recette</span>`}</span><span aria-hidden="true">${fav ? "★" : "+"}</span></summary>
+function recHtml(r, open, h) {
+  const no = noList(), fav = (RV().fav || []).includes(r.id), mq = h && r.i ? manque(r, h) : [];
+  const ligne = ([k, q, u, , o]) => {
+    const opt = o || SOFT.includes(k), a = h ? jai(k, h) : k;
+    if (opt && (no.includes(k) || (h && !a))) return "";
+    const nom = BASE[k] || (a && !no.includes(a) ? ALIM[a] : no.includes(k) && REMPL[k] ? REMPL[k] : ALIM[k]);
+    return `<li>${esc(k === "citron" ? "Jus de citron" : nom)} : <b class="num">${qte(q, u)}</b>${o ? ` <span class="muted">(facultatif)</span>` : ""}${mq.includes(k) ? ` <span style="color:var(--warn);font-weight:600">à acheter</span>` : ""}</li>`; };
+  const ing = r.i ? r.i.map(ligne).join("") : (r.txt || "").split("\n").filter(Boolean).map(l => `<li>${esc(l)}</li>`).join("");
+  const sous = (h && r.m ? `<span style="color:var(--${mq.length ? "warn" : "good"});font-weight:600">${mq.length ? "Il manque : " + mq.map(k => ALIM[k].replace(/ \(.*/, "").toLowerCase()).join(", ") : MOMENTS.find(x => x[0] === r.m)[1]}</span><br>` : "");
+  return `<details class="ex rvr" data-r="${r.id}" ${open ? "open" : ""}><summary><span><b>${esc(r.n)}</b>${r.why ? `<span class="small muted" style="display:block">${sous}${esc(r.why)}</span>` : `<span class="small muted" style="display:block">Ta recette</span>`}</span><span aria-hidden="true">${fav ? "★" : "+"}</span></summary>
     <div class="how-body"><ul>${ing}</ul>${r.how ? `<div>${esc(r.how)}</div>` : ""}
-    <div class="row"><button class="btn sm ghost" data-fav="${r.id}" type="button">${fav ? "★ Favori" : "☆ Mettre en favori"}</button>${r.i ? "" : `<button class="btn sm danger" data-delr="${r.id}" type="button">Supprimer</button>`}</div></div></details>`;
+    ${r.mix ? "" : `<div class="row"><button class="btn sm ghost" data-fav="${r.id}" type="button">${fav ? "★ Favori" : "☆ Mettre en favori"}</button>${r.i ? "" : `<button class="btn sm danger" data-delr="${r.id}" type="button">Supprimer</button>`}</div>`}</div></details>`;
+}
+// Bloc « Avec ce que j'ai »
+function haveHtml(mom) {
+  const h = haveList(), no = noList(), fav = RV().fav || [];
+  const rang = (a, b) => (b.m === mom) - (a.m === mom) || fav.includes(b.id) - fav.includes(a.id);
+  const possibles = RECETTES.filter(recOk), ok = possibles.filter(r => !manque(r, h).length).sort(rang);
+  const presque = h.length ? possibles.filter(r => manque(r, h).length === 1 && r.i.some(([k]) => ALIM[k] && !SOFT.includes(k) && jai(k, h))).sort(rang).slice(0, 8) : [];
+  const mix = h.length && !ok.length ? mixMaison(h) : null;
+  return `<div class="ex" style="padding:14px;display:grid;gap:12px">
+      <form id="hv-f" style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end"><label class="fld">Qu'est-ce que tu as ?${inp("hv-t", "banane, lait, citron…")}</label><button class="btn primary" type="submit">Ajouter</button></form>
+      ${PLACARD.map(([t, l]) => `<div class="row wrap" style="gap:6px"><span class="small muted" style="width:100%">${t}</span>${Object.entries(l).filter(([k]) => !no.includes(k)).map(([k, n]) => chipBtn("have", k, n, h.includes(k))).join("")}</div>`).join("")}
+      ${h.length ? `<button class="btn sm ghost" id="hv-0" type="button">Tout décocher</button>` : ""}</div>
+    <div id="hv-res" class="stack" style="scroll-margin-top:16px">${!h.length ? `<p class="muted" style="margin:0">Écris ou coche ce que tu as : les recettes possibles s'affichent ici.</p>` : `
+      <h3>${ok.length ? `Tu peux faire (${ok.length})` : "Pas de recette complète"}</h3>
+      ${ok.map((r, i) => recHtml(r, i === 0, h)).join("")}${mix ? recHtml(mix, true, h) : ""}
+      ${!ok.length && !mix ? `<p class="muted" style="margin:0">Ajoute au moins un fruit et je te compose un mix.</p>` : ""}
+      ${presque.length ? `<h3 style="margin-top:8px">Il te manque une chose</h3>${presque.map(r => recHtml(r, false, h)).join("")}` : ""}`}</div>`;
 }
 function mangerHtml() {
   const sit = situation(), j = mJour || sit.jour, mom = mMom || sit.mom, st = startOf(j, sit), fav = RV().fav || [];
@@ -243,18 +350,27 @@ function mangerHtml() {
     <section class="week-head"><div class="eyebrow">${j === sit.jour ? "Aujourd'hui" : "Pour ce jour-là"}</div><h2 style="margin-top:6px;font-size:28px">${JOURS.find(x => x[0] === j)[1]}${st != null ? " à " + hh(st) : ""}</h2>
       <div class="${st != null ? "" : "rvn"}" style="margin-top:6px">${REPAS[j].map(ligne).join("")}</div></section>
     <div class="row between" id="blender" style="margin-top:6px;scroll-margin-top:16px"><h2>Recettes blender</h2><div class="mseg-row">${[1, 2].map(n => `<button class="mseg ${mPort === n ? "on" : ""}" data-port="${n}" type="button" aria-label="Pour ${n}" style="width:44px;height:44px">×${n}</button>`).join("")}</div></div>
-    <div class="row wrap" style="gap:6px">${MOMENTS.map(([k, l]) => chipBtn("mom", k, l, k === mom)).join("")}</div>
-    ${recs.map((r, i) => recHtml(r, i === 0)).join("") || `<p class="muted" style="margin:0">Rien ici sans ces aliments. Réactives-en un, ou ajoute ta recette.</p>`}
-    ${cachees && recs.length ? `<p class="small muted" style="margin:0">${cachees} recette${cachees > 1 ? "s" : ""} masquée${cachees > 1 ? "s" : ""} à cause d'un aliment à éviter.</p>` : ""}
+    <nav class="seg" style="grid-template-columns:1fr 1fr">${[["", "Toutes les recettes"], ["1", "Avec ce que j'ai"]].map(([k, l]) => `<button class="btn sm ${!!k === mHave ? "" : "ghost"}" data-mode="${k}" type="button" aria-pressed="${!!k === mHave}" style="border:0;min-height:44px">${l}</button>`).join("")}</nav>
+    ${mHave ? haveHtml(mom) : `<div class="row wrap" style="gap:6px">${MOMENTS.map(([k, l]) => chipBtn("mom", k, l, k === mom)).join("")}</div>
+    ${recs.map((r, i) => recHtml(r, i === 0)).join("") || `<p class="muted" style="margin:0">Rien ici sans ces aliments. Réactive-en un, ou ajoute ta recette.</p>`}
+    ${cachees && recs.length ? `<p class="small muted" style="margin:0">${cachees} recette${cachees > 1 ? "s" : ""} masquée${cachees > 1 ? "s" : ""} à cause d'un aliment à éviter.</p>` : ""}`}
     <button class="btn block" id="rc-add" type="button">+ Ma recette</button>
-    <details class="how" id="rv-no" style="border:1px solid var(--line);border-radius:var(--r)"><summary>Je n'aime pas ou je n'ai pas${(RV().no || []).length ? " (" + RV().no.length + ")" : ""}</summary><div class="how-body"><div class="row wrap" style="gap:6px">${Object.entries(ALIM).map(([k, l]) => chipBtn("no", k, l, (RV().no || []).includes(k))).join("")}</div><p class="small muted" style="margin:0">L'aliment est remplacé quand c'est possible, sinon la recette disparaît.</p></div></details>
+    <details class="how" id="rv-no" style="border:1px solid var(--line);border-radius:var(--r)"><summary>Je n'aime pas${noList().length ? " (" + noList().length + ")" : ""}</summary><div class="how-body"><div class="row wrap" style="gap:6px">${Object.entries(ALIM).map(([k, l]) => chipBtn("no", k, l, noList().includes(k))).join("")}</div><p class="small muted" style="margin:0">L'aliment est remplacé quand c'est possible, sinon la recette disparaît.</p></div></details>
     <p class="small muted" style="margin:0">Un smoothie se garde au frigo et se transporte au frais, dans un sac isotherme.</p>`;
 }
 function bindManger() {
   const each = (a, f) => app.querySelectorAll(`[data-${a}]`).forEach(b => b.onclick = () => f(b.dataset[a])), up = () => renderRavito("manger");
   const goR = () => $("#blender").scrollIntoView({ block: "start" }), tog = (k, id) => { const l = RV()[k] || []; RV()[k] = l.includes(id) ? l.filter(x => x !== id) : [...l, id]; saveRavito(); };
   each("jour", k => { mJour = k; up(); }); each("mom", k => { mMom = k; up(); }); each("port", n => { mPort = +n; up(); });
-  each("goto", k => { mMom = k; up(); goR(); });
+  each("goto", k => { mMom = k; mHave = false; up(); goR(); });
+  each("mode", k => { mHave = !!k; up(); goR(); });
+  each("have", k => { const y = scrollY; tog("have", k); up(); window.scrollTo(0, y); });
+  if ($("#hv-0")) $("#hv-0").onclick = () => { RV().have = []; saveRavito(); up(); goR(); };
+  if ($("#hv-f")) $("#hv-f").onsubmit = e => { e.preventDefault();
+    const { ok, inconnus } = lireAliments($("#hv-t").value), bad = ok.filter(k => noList().includes(k)), add = ok.filter(k => !bad.includes(k));
+    if (!ok.length && !inconnus.length) { toast("Écris au moins un aliment"); return; }
+    if (add.length) { RV().have = [...new Set([...(RV().have || []), ...add])]; saveRavito(); up(); $("#hv-res").scrollIntoView({ block: "start" }); }
+    toast(bad.length ? ALIM[bad[0]] + " : noté dans « Je n'aime pas »" : inconnus.length ? "Je ne connais pas : " + inconnus.join(", ") : add.length + (add.length > 1 ? " aliments ajoutés" : " aliment ajouté")); };
   each("no", k => { tog("no", k); up(); $("#rv-no").open = true; });
   each("fav", id => { tog("fav", id); up(); });
   each("delr", id => confirmSheet("Supprimer cette recette ?", "Elle disparaît de ta liste.", "Supprimer", async () => { RV().mine = RV().mine.filter(r => r.id !== id); await saveRavito(); up(); }));
