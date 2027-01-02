@@ -187,7 +187,7 @@ const REPAS = {
 const MOMENTS = [["avant", "2 à 3 h avant"], ["juste", "Juste avant"], ["recup", "Récup"], ["repos", "Repos et veille"]];
 // Aliments, rangés par rayon (sert à « je n'aime pas » et à « ce que j'ai »)
 const PLACARD = [
-  ["Fruits", { banane: "Banane", rouges: "Fruits rouges (frais ou surgelés)", citron: "Citron", mangue: "Mangue", pomme: "Pomme", poire: "Poire", peche: "Pêche ou nectarine", ananas: "Ananas", kiwi: "Kiwi", pasteque: "Melon ou pastèque", abricot: "Abricot", dattes: "Dattes" }],
+  ["Fruits", { banane: "Banane", rouges: "Fruits rouges (frais ou surgelés)", citron: "Citron", mandarine: "Mandarine ou clémentine", mangue: "Mangue", pomme: "Pomme", poire: "Poire", peche: "Pêche ou nectarine", ananas: "Ananas", kiwi: "Kiwi", pasteque: "Melon ou pastèque", abricot: "Abricot", raisin: "Raisin", prune: "Prune", passion: "Fruit de la passion", carotte: "Carotte", dattes: "Dattes" }],
   ["Frais", { lait: "Lait", skyr: "Skyr ou fromage blanc", yaourt: "Yaourt nature", vegetal: "Boisson végétale" }],
   ["Jus et compote", { orange: "Jus d'orange", jpomme: "Jus de pomme", jraisin: "Jus de raisin", compote: "Compote de pomme" }],
   ["Placard", { avoine: "Flocons d'avoine", miel: "Miel", cacao: "Cacao", cacah: "Beurre de cacahuète", amande: "Purée ou poudre d'amande", coco: "Lait de coco", whey: "Whey", chia: "Graines de chia", vanille: "Extrait de vanille", menthe: "Menthe", gingembre: "Gingembre" }]
@@ -212,6 +212,8 @@ const RECETTES = [
   ["acrumble", "avant", "Crumble pomme citron", "Le goût du crumble, sans four.", "compote 150 g, avoine 40 g, yaourt 125 g, citron 1 c. à soupe, vanille 1 c. à café, eau 50 ml", "Mixe l'avoine seule 20 s, ajoute le reste et mixe 30 s."],
   ["amande", "avant", "Banane, dattes, amande", "Pour les jours où tu joues tard : garde 3 h avant le match.", "banane 1, dattes 2, amande 1 c. à soupe, avoine 30 g, lait 250 ml", "Retire les noyaux. Mixe les dattes et le lait 30 s, puis tout le reste 45 s."],
   ["aabri", "avant", "Abricot, banane, avoine", "Un petit-déj à boire qui sent l'été.", "abricot 3, banane 1, avoine 40 g, lait 200 ml, miel 1 c. à café", "Retire les noyaux. Mixe l'avoine seule, puis tout le reste 1 min."],
+  ["amanda", "avant", "Mandarine, banane, avoine", "Doux et vitaminé, pour changer du citron.", "mandarine 2, banane 1, avoine 40 g, yaourt 125 g, miel 1 c. à café, eau 50 ml", "Épluche les mandarines, retire les pépins. Mixe l'avoine seule 20 s, puis tout le reste 1 min."],
+  ["aprune", "avant", "Prune, yaourt, avoine", "Acidulé et crémeux.", "prune 3, yaourt 125 g, avoine 40 g, miel 1 c. à soupe, eau 100 ml", "Retire les noyaux. Mixe l'avoine seule, puis tout le reste 1 min."],
   // Juste avant : du sucre rapide, presque pas de gras ni de fibres
   ["jcitron", "juste", "Citronnade à la banane", "Du sucre rapide, très peu de gras et de fibres.", "banane 1, citron 2 c. à soupe, miel 1 c. à soupe, eau 250 ml, sel 1 pincée", "Mixe 30 s. Bois-la par petites gorgées."],
   ["jrouge", "juste", "Pomme, fruits rouges, citron", "Léger et frais, juste assez de fruits rouges pour le goût.", "jpomme 200 ml, rouges 60 g, citron 1 c. à soupe, eau 100 ml", "Mixe 1 min, puis passe-le au tamis : les pépins sont lourds à digérer avant de jouer."],
@@ -223,6 +225,9 @@ const RECETTES = [
   ["jmangue", "juste", "Mangue citron à l'eau", "Doux et sans lait.", "mangue 100 g, citron 1 c. à soupe, miel 1 c. à café, eau 250 ml, sel 1 pincée", "Mixe 45 s. Allonge avec un peu d'eau si c'est épais."],
   ["jcompcit", "juste", "Compote citron à boire", "Deux ingrédients du placard, aucun fruit à couper.", "compote 150 g, citron 1 c. à soupe, eau 150 ml, miel 1 c. à café", "Mixe 20 s, verse dans une gourde."],
   ["jpeche", "juste", "Pêche, pomme", "Léger, sans acidité.", "peche 1, jpomme 200 ml, eau 50 ml, sel 1 pincée", "Épluche la pêche, retire le noyau, mixe 45 s."],
+  ["jmanda", "juste", "Mandarine, banane", "Du sucre rapide, sans rien de lourd.", "mandarine 2, banane 1, eau 150 ml, sel 1 pincée", "Épluche les mandarines, retire les pépins, mixe 1 min. Passe au tamis si tu veux zéro fibre."],
+  ["jmandacit", "juste", "Mandarine, citron, miel", "Frais et acidulé, façon citronnade.", "mandarine 3, citron 1 c. à soupe, miel 1 c. à soupe, eau 150 ml, sel 1 pincée", "Épluche, retire les pépins, mixe 1 min et passe au tamis."],
+  ["jraisfrais", "juste", "Raisin frais, citron", "Très sucré naturellement.", "raisin 150 g, citron 1 c. à soupe, eau 150 ml, sel 1 pincée", "Mixe 1 min, puis passe au tamis pour enlever peaux et pépins."],
   // Récup : glucides + protéines
   ["rrouge", "recup", "Fruits rouges, citron et skyr", "Frais et acidulé, parfait après un match au chaud.", "skyr 200 g, rouges 150 g, banane 1, citron 1 c. à soupe, eau 100 ml, miel 1 c. à café", "Eau et skyr au fond, fruits par-dessus, mixe 1 min."],
   ["rcitron", "recup", "Récup citron mangue", "Les protéines du skyr et le sucre des fruits.", "skyr 200 g, mangue 150 g, citron 2 c. à soupe, miel 1 c. à soupe, eau 100 ml", "Mixe 45 s, goûte, et rajoute du citron si tu l'aimes bien acide."],
@@ -236,7 +241,11 @@ const RECETTES = [
   ["rpoire", "recup", "Poire choco", "Une poire Belle-Hélène à boire.", "lait 250 ml, skyr 100 g, poire 1, cacao 1 c. à soupe, miel 1 c. à café", "Épluche la poire, mixe 1 min."],
   ["rsimple", "recup", "Banane, lait, miel", "Trois ingrédients, prêt en 2 minutes.", "lait 350 ml, banane 1, miel 1 c. à soupe, whey 1 dose ?", "Mixe 30 s. Tu peux y mettre ta créatine du jour."],
   ["rabri", "recup", "Abricot, skyr, amande", "Doux et crémeux.", "skyr 200 g, abricot 4, amande 1 c. à soupe, lait 100 ml, miel 1 c. à café", "Retire les noyaux, mixe 1 min."],
+  ["rmanda", "recup", "Mandarine, skyr, vanille", "Comme un yaourt à boire à la mandarine.", "skyr 200 g, mandarine 2, banane 1, vanille 1 c. à café, miel 1 c. à café, eau 50 ml", "Épluche les mandarines, retire les pépins, mixe 1 min."],
+  ["rpassion", "recup", "Passion, mangue, skyr", "Exotique et bien acidulé.", "skyr 200 g, passion 2, mangue 100 g, miel 1 c. à soupe, eau 80 ml", "Récupère la pulpe des fruits de la passion à la cuillère, mixe 45 s."],
   // Repos et veille
+  ["smanda", "repos", "Mandarine, fruits rouges", "Léger et vitaminé, sans laitage.", "mandarine 2, rouges 120 g, citron 1 c. à soupe, miel 1 c. à café, eau 150 ml", "Épluche les mandarines, retire les pépins, mixe 1 min."],
+  ["scarotte", "repos", "Carotte, mandarine, gingembre", "Une façon douce de boire un légume.", "carotte 1, mandarine 2, citron 1 c. à soupe, gingembre 1 pincée, eau 200 ml", "Coupe la carotte en petites rondelles et mixe-la 1 min avec l'eau. Ajoute le reste, mixe encore 1 min."],
   ["baies", "repos", "Bol fruits rouges citron", "Une collation rassasiante, à manger à la cuillère.", "rouges 150 g, skyr 200 g, citron 1 c. à soupe, miel 1 c. à café, chia 1 c. à café", "Mixe 45 s. Trop épais ? Ajoute un peu d'eau."],
   ["sorbet", "repos", "Sorbet minute fruits rouges", "Un vrai dessert glacé, juste avec des fruits.", "rouges 200 g, banane 1, citron 2 c. à soupe, miel 1 c. à café", "Prends des fruits rouges encore surgelés. Mixe par à-coups en raclant les bords, et mange-le tout de suite."],
   ["frais", "repos", "Pomme, citron, menthe", "Léger et très frais pour un jour calme.", "pomme 1, skyr 150 g, citron 2 c. à soupe, menthe 5 feuilles, eau 150 ml", "Coupe la pomme en morceaux sans les pépins, puis mixe tout 1 min."],
@@ -256,7 +265,7 @@ const SYN = [ // mot écrit ou dicté → aliment (les expressions longues d'abo
   [/jus d ?e? ?(oranges?)/, "orange"], [/jus de pommes?/, "jpomme"], [/jus de raisins?/, "jraisin"], [/jus de citrons?|pulco/, "citron"], [/compotes?( de pommes?)?/, "compote"],
   [/lait de coco|coco/, "coco"], [/(lait|boisson) (d |de )?(avoine|soja|amandes?|riz|noisettes?|vegetale?)/, "vegetal"], [/beurre de cacahuetes?|cacahuetes?|peanut butter/, "cacah"],
   [/fromages? blancs?|skyrs?|petits? suisses?/, "skyr"], [/yaourts?|yogourts?/, "yaourt"], [/laits?/, "lait"], [/flocons?( d avoine)?|avoine/, "avoine"],
-  [/fruits? rouges?|fraises?|framboises?|myrtilles?|mures?|cassis|groseilles?|cerises?/, "rouges"], [/bananes?/, "banane"], [/citrons?( verts?)?/, "citron"], [/mangues?/, "mangue"],
+  [/fruits? rouges?|fraises?|framboises?|myrtilles?|mures?|cassis|groseilles?|cerises?/, "rouges"], [/bananes?/, "banane"], [/citrons?( verts?)?/, "citron"], [/mangues?/, "mangue"], [/mandarines?|clementines?|tangerines?|satsumas?/, "mandarine"], [/fruits? de la passion|passions?|maracujas?/, "passion"], [/raisins?(?! secs?)/, "raisin"], [/prunes?|mirabelles?|quetsches?|reines? claudes?/, "prune"], [/carottes?/, "carotte"],
   [/pommes?(?! de terre)/, "pomme"], [/poires?/, "poire"], [/peches?|nectarines?|brugnons?/, "peche"], [/ananas/, "ananas"], [/kiwis?/, "kiwi"], [/melons?|pasteques?/, "pasteque"], [/abricots?/, "abricot"],
   [/dattes?/, "dattes"], [/oranges?/, "orange"], [/miel/, "miel"], [/cacao|chocolat( en poudre)?/, "cacao"], [/amandes?/, "amande"], [/whey|proteines?( en poudre)?/, "whey"], [/chia/, "chia"], [/vanille/, "vanille"], [/menthe/, "menthe"], [/gingembre/, "gingembre"]
 ].map(([r, k]) => [new RegExp("(^| )(" + r.source + ")(?= |$)"), k]);
@@ -276,7 +285,7 @@ const jai = (k, h) => BASE[k] || h.includes(k) ? k : (ALT[k] || []).find(a => h.
 const manque = (r, h) => r.i.filter(([k, , , , o]) => !o && !SOFT.includes(k) && !jai(k, h)).map(x => x[0]);
 // Aucune recette complète : on compose un mix simple avec ce qui est coché
 function mixMaison(h) {
-  const Q = { banane: "banane 1", rouges: "rouges 120 g", mangue: "mangue 150 g", peche: "peche 1", poire: "poire 1", abricot: "abricot 3", pomme: "pomme 1", ananas: "ananas 150 g", kiwi: "kiwi 2", pasteque: "pasteque 200 g", compote: "compote 100 g" };
+  const Q = { banane: "banane 1", rouges: "rouges 120 g", mangue: "mangue 150 g", peche: "peche 1", poire: "poire 1", abricot: "abricot 3", mandarine: "mandarine 2", raisin: "raisin 150 g", prune: "prune 3", passion: "passion 2", pomme: "pomme 1", ananas: "ananas 150 g", kiwi: "kiwi 2", pasteque: "pasteque 200 g", compote: "compote 100 g" };
   const fr = Object.keys(Q).filter(k => h.includes(k)).slice(0, 2); if (!fr.length) return null;
   const acide = fr.some(k => ["kiwi", "ananas", "pasteque"].includes(k)), L = acide ? [] : ["skyr", "yaourt", "lait", "vegetal"].filter(k => h.includes(k)).slice(0, 1);
   const jus = L.length ? [] : ["jpomme", "orange", "jraisin"].filter(k => h.includes(k)).slice(0, 1), p = fr.map(k => Q[k]);
